@@ -166,13 +166,17 @@ def footer():
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>{NAME}</strong> — the attestation chain builder. Pick your document and your two countries; get your exact ordered steps. An independent information tool, not a government website and not an attestation service — we never handle your documents.</p>
-    <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+    <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db" target="_blank" rel="sponsored noopener">Sponsored</a></p>
     <p class="foot-note">Information, not legal advice. Facts checked on {CHECKED_LONG} against the HCCH status table and the official pages of MOFA, HEC and IBCC. Fees and rules change — the official portal named on each page is the final word.</p>
   </div>
 </footer>
+<script src="/assets/js/ads.js" defer></script>
 </body>
 </html>
 """
+
+AD_TOP = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
+AD_BOT = '<div class="ad-slot" data-slot="page-bottom"></div>\n'
 
 def schema_webapp(path, desc):
     data = {"@context": "https://schema.org", "@type": "WebApplication",
@@ -207,7 +211,7 @@ def schema_faq(faqs):
 def page(path, title, desc, body, schema="page", tool=False, extra_schema=""):
     extra = schema_webapp(path, desc) if schema == "app" else schema_page(title, desc, path)
     extra += extra_schema
-    html = head(title, desc, path, extra) + header(path) + body + (directory() if path == "/" else "") + footer()
+    html = head(title, desc, path, extra) + header(path) + AD_TOP + body + AD_BOT + (directory() if path == "/" else "") + footer()
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f: f.write(html)
@@ -508,7 +512,7 @@ def build():
 
     body = ('<section class="hero"><p class="kicker">Privacy</p><h1>Privacy</h1></section>'
       + p("The chain builder runs entirely in your browser. The document type and countries you select are never sent to a server, stored, or shared — there is no account, no form and no upload anywhere on this site. PaperChain never asks for, and must never be sent, copies of your documents.")
-      + p("Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. No advertising trackers are installed at launch; if that ever changes, this page changes first."))
+      + p("Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads."))
     reg("/privacy/", "Privacy — PaperChain", "PaperChain privacy: the builder runs in your browser; nothing you select is sent or stored; no documents are ever requested.", body)
 
     # 404

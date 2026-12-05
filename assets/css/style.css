@@ -71,7 +71,7 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 .faq-item h3{color:var(--accent-dark)}
 @media (max-width:640px){h1{font-size:1.65rem}.hero{padding-top:24px}}
 @media print{
-  .site-header,.site-footer,.main-nav,.tool-grid,.hero,.cards,.sib-box,
+  .site-header,.site-footer,.main-nav,.tool-grid,.hero,.cards,.sib-box,.ad-slot,
   .print-btn,.no-print,.note-box,.warn-box{display:none!important}
   body{font-size:12pt}
   .tool{border:none;background:#fff;padding:0;margin:0}
@@ -100,3 +100,9 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 .fleet-group a{color:var(--ink);text-decoration:none}
 .fleet-group a strong{color:var(--accent)}
 .fleet-group a:hover{text-decoration:underline}
+
+/* ads (Adsterra, wired 5 Dec 2026) */
+.ad-slot{margin:22px auto;text-align:center}
+.ad-label{display:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px}
+.ad-slot.filled .ad-label{display:block}
+@media (max-width:760px){.ad-slot.leader-slot{display:none}}
