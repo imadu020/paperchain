@@ -53,6 +53,7 @@ def head(title, desc, path, extra=""):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <link rel="canonical" href="{BASE}{path}">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:type" content="website">
