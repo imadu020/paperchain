@@ -1,0 +1,203 @@
+/* PaperChain — attestation chain builder.
+   Pure logic (buildChain / pairStatus) is exported for headless tests;
+   DOM wiring runs only in the browser. Facts checked 5 Dec 2026 against
+   HCCH, MOFA Pakistan, HEC and IBCC published material. */
+(function () {
+  "use strict";
+
+  var HAGUE = {
+    pakistan: true, india: true, "united-states": true, "united-kingdom": true,
+    canada: true, philippines: true, bangladesh: false, nepal: true,
+    "uae-origin": false, "saudi-arabia": true, nigeria: true, china: true,
+    uae: false, qatar: false, kuwait: false, oman: true, bahrain: true,
+    germany: true, australia: true, italy: true, spain: true, netherlands: true
+  };
+
+  var NAMES = {
+    pakistan: "Pakistan", india: "India", "united-states": "United States",
+    "united-kingdom": "United Kingdom", canada: "Canada", philippines: "Philippines",
+    bangladesh: "Bangladesh", nepal: "Nepal", "saudi-arabia": "Saudi Arabia",
+    nigeria: "Nigeria", china: "China",
+    uae: "United Arab Emirates", qatar: "Qatar", kuwait: "Kuwait", oman: "Oman",
+    bahrain: "Bahrain", germany: "Germany", australia: "Australia",
+    italy: "Italy", spain: "Spain", netherlands: "Netherlands"
+  };
+
+  var FROM = ["pakistan", "india", "united-states", "united-kingdom", "canada",
+    "philippines", "bangladesh", "nepal", "saudi-arabia", "nigeria", "china"];
+  var TO = ["uae", "qatar", "kuwait", "saudi-arabia", "oman", "bahrain",
+    "united-kingdom", "united-states", "germany", "canada", "australia",
+    "china", "italy", "spain", "netherlands", "pakistan"];
+
+  var DOCS = {
+    degree: "Degree or transcript (university)",
+    school: "Matric / intermediate certificate",
+    birth: "Birth certificate",
+    marriage: "Marriage certificate",
+    police: "Police character certificate",
+    poa: "Power of attorney / affidavit",
+    commercial: "Commercial document"
+  };
+
+  function preSteps(from, doc) {
+    if (from === "pakistan") {
+      switch (doc) {
+        case "degree": return [
+          ["Your university verifies your record", "HEC sends your attestation application to the university that issued the degree. Nothing moves until the university confirms your record — a slow university is the most common delay."],
+          ["HEC e-attestation", "Apply on HEC's e-services portal. Fee: Rs 3,000 per document — a degree and its transcript are two documents. HEC now issues a digital e-attestation; there are no originals to post."]];
+        case "school": return [
+          ["Your board verifies the certificate", "IBCC sends the certificate to the board that issued it for verification before it attests anything."],
+          ["IBCC attestation", "Apply on the IBCC attestation portal. Published fee: Rs 1,200 per original certificate."]];
+        case "birth": return [
+          ["Hold the computerised certificate", "You need the computerised birth certificate issued through the Union Council / NADRA record. The old manual certificate is one of the most common rejection reasons at the foreign-ministry step."]];
+        case "marriage": return [
+          ["Hold the computerised marriage certificate", "For foreign use you normally need the NADRA computerised Marriage Registration Certificate from the Union Council — the Nikah Nama alone is usually not accepted abroad."]];
+        case "police": return [
+          ["Get the police character certificate", "Issued by your district police; many districts run it through the provincial police online portal or a Khidmat centre. It usually carries a short validity (often around six months), so get it late in your chain, not first."]];
+        case "poa": return [
+          ["Execute it the way the destination accepts", "A power of attorney for use abroad is normally signed before a notary or before the destination country's embassy, depending on that country's rule. Check which one your destination wants before you sign — the wrong one has to be redone."]];
+        default: return [
+          ["Issuing body first", "Commercial papers start with the body that issued or endorses them (for example your chamber of commerce). The foreign ministry cannot attest a document the issuer has not confirmed."]];
+      }
+    }
+    if (from === "india") {
+      if (doc === "degree" || doc === "school") return [
+        ["State attestation first", "Education documents are attested first by your state's HRD / education authority (some states use the Home Department) before the national MEA step."]];
+      return [
+        ["State Home Department first", "Personal documents are attested by your state's Home Department before the national MEA step."]];
+    }
+    if (from === "united-states") return [
+      ["State step first", "Most US documents are handled by the Secretary of State of the state that issued them. Federal documents go to the US Department of State instead."]];
+    if (from === "united-kingdom") return [
+      ["No pre-step for most documents", "The FCDO Legalisation Office is the single national step. You need the original document or a certified copy — a plain photocopy is refused."]];
+    if (from === "canada") return [
+      ["Competent authority first", "Since Canada joined the Hague Convention (in force 11 January 2024), documents go to Global Affairs Canada or a provincial competent authority (for example Ontario, British Columbia or Alberta), depending on the document."]];
+    if (from === "philippines") {
+      if (doc === "degree" || doc === "school") return [
+        ["School certification first", "School records usually need certification from CHED or DepEd before the DFA step."]];
+      return [["DFA is the national authority", "Civil documents come from the PSA; the DFA handles the national legalisation step."]];
+    }
+    return [
+      ["Issuer verification first", "The office that issued the document confirms it before any foreign-ministry step. A foreign ministry cannot attest a document the issuer has not verified."]];
+  }
+
+  function apostilleStep(from, doc) {
+    if (from === "pakistan") {
+      var fee = doc === "commercial" ? "Rs 12,000" : (doc === "poa" ? "Rs 4,500" : "Rs 3,000");
+      return ["MOFA apostille — the last step",
+        "Register first on MOFA's apostille portal (online registration has been compulsory since 27 July 2026), submit the application, pay the fee — " + fee + " per document for this document type — and complete the process at your chosen MOFA office or through the digital system. Since 12 October 2026 MOFA runs a Digital Attestation System that emails an e-Certificate for most cases."];
+    }
+    if (from === "india") return ["MEA apostille — the last step", "The Ministry of External Affairs issues the apostille through its authorised outsourced agencies. No embassy step follows."];
+    if (from === "united-states") return ["Apostille — the last step", "The Secretary of State (or the US Department of State for federal documents) issues the apostille. No embassy step follows."];
+    if (from === "united-kingdom") return ["FCDO apostille — the last step", "The FCDO Legalisation Office issues the apostille, by post or through a legalisation provider. No embassy step follows."];
+    if (from === "canada") return ["Apostille — the last step", "Global Affairs Canada or your provincial competent authority issues the apostille. No embassy step follows."];
+    return ["Apostille — the last step", "Your country's Hague competent authority issues a single apostille certificate. No embassy step follows — the document is accepted as it stands in the destination country."];
+  }
+
+  function embassySteps(from, to, doc) {
+    var steps = [];
+    if (from === "pakistan") {
+      steps.push(["MOFA general attestation",
+        "MOFA attests the document itself (this is ordinary attestation, not the apostille). MOFA charges no fee for ordinary attestation itself; since 12 October 2026 the Digital Attestation System issues e-Certificates for most cases."]);
+    } else {
+      steps.push(["Foreign ministry attestation",
+        "Your own foreign ministry attests the document. This stamp is what the destination's embassy will build on — the embassy will not touch the document without it."]);
+    }
+    steps.push([NAMES[to] + " embassy attestation",
+      "The " + NAMES[to] + " embassy or consulate in " + NAMES[from] + " adds its attestation. Embassy fees and appointment rules change often and differ by document — check the embassy's own current fee list before you go; do not trust an agent's figure."]);
+    if (to === "uae") steps.push(["UAE MoFA attestation on arrival",
+      "When the document is used officially inside the UAE, the UAE Ministry of Foreign Affairs adds its own attestation as the final step. Employers and authorities usually arrange or direct this after you arrive."]);
+    else steps.push(["Destination foreign ministry may add its own stamp",
+      "When the document is used officially in " + NAMES[to] + ", its foreign ministry may add a final attestation of its own. The authority asking for the document will tell you if this step is needed."]);
+    return steps;
+  }
+
+  function buildChain(doc, from, to) {
+    if (!DOCS[doc] || !NAMES[from] || !NAMES[to]) return null;
+    if (from === to || (from === "saudi-arabia" && to === "saudi-arabia")) {
+      return { route: "same", steps: [[
+        "No legalisation chain",
+        "A document used in the country that issued it normally needs no attestation chain at all. If an office inside " + NAMES[to] + " asked you for 'attestation', it usually means verification by the issuing authority — ask them exactly which stamp they want before paying anyone."]],
+        note: "Same-country use." };
+    }
+    var steps = preSteps(from, doc);
+    var fromHague = !!HAGUE[from], toHague = !!HAGUE[to];
+    if (fromHague && toHague) {
+      steps.push(apostilleStep(from, doc));
+      return { route: "apostille", steps: steps,
+        note: "Both " + NAMES[from] + " and " + NAMES[to] + " are Hague Apostille countries, so one apostille replaces the whole embassy chain." };
+    }
+    var chain = embassySteps(from, to, doc);
+    steps = steps.concat(chain);
+    var note;
+    if (!toHague) note = NAMES[to] + " is not a Hague Apostille country, so the apostille does not work there — the full embassy chain applies.";
+    else note = NAMES[from] + " is not a Hague Apostille country, so it cannot issue an apostille — the full embassy chain applies even though " + NAMES[to] + " accepts apostilles from other countries.";
+    return { route: "embassy", steps: steps, note: note };
+  }
+
+  function pairStatus(from, to) {
+    if (!NAMES[from] || !NAMES[to]) return null;
+    if (from === to) return { kind: "same", text: "Same country — no legalisation chain is normally needed." };
+    if (HAGUE[from] && HAGUE[to]) return { kind: "apostille", text: NAMES[from] + " → " + NAMES[to] + ": apostille route. Both countries are Hague parties, so a single apostille from " + NAMES[from] + " is accepted in " + NAMES[to] + " with no embassy step." };
+    if (!HAGUE[to]) return { kind: "embassy", text: NAMES[from] + " → " + NAMES[to] + ": full embassy chain. " + NAMES[to] + " is not a Hague party, so documents need foreign-ministry attestation plus " + NAMES[to] + " embassy attestation." };
+    return { kind: "embassy", text: NAMES[from] + " → " + NAMES[to] + ": full embassy chain. " + NAMES[from] + " is not a Hague party, so it cannot issue an apostille even though " + NAMES[to] + " accepts them." };
+  }
+
+  var api = { buildChain: buildChain, pairStatus: pairStatus, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS };
+  if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
+
+  function fillSelect(id, values, labels) {
+    var sel = document.getElementById(id);
+    if (!sel) return;
+    values.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v; o.textContent = labels[v]; sel.appendChild(o);
+    });
+  }
+
+  function renderChain() {
+    var doc = document.getElementById("pc-doc").value;
+    var from = document.getElementById("pc-from").value;
+    var to = document.getElementById("pc-to").value;
+    var out = document.getElementById("pc-result");
+    var r = buildChain(doc, from, to);
+    if (!r) { out.innerHTML = ""; return; }
+    var html = '<div class="route-banner route-' + r.route + '">' + r.note + "</div><ol class=\"chain\">";
+    r.steps.forEach(function (s) {
+      html += "<li><strong>" + s[0] + "</strong><span>" + s[1] + "</span></li>";
+    });
+    html += "</ol>";
+    html += '<p class="take-note"><strong>Take with you at every step:</strong> the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document — a spelling mismatch is the single most common reason a chain stalls.</p>';
+    html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
+    out.innerHTML = html;
+  }
+
+  function renderPair() {
+    var from = document.getElementById("pp-from").value;
+    var to = document.getElementById("pp-to").value;
+    var out = document.getElementById("pp-result");
+    var r = pairStatus(from, to);
+    if (!r) { out.innerHTML = ""; return; }
+    out.innerHTML = '<div class="route-banner route-' + r.kind + '">' + r.text + "</div>";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (document.getElementById("pc-doc")) {
+      fillSelect("pc-doc", Object.keys(DOCS), DOCS);
+      fillSelect("pc-from", FROM, NAMES);
+      fillSelect("pc-to", TO, NAMES);
+      ["pc-doc", "pc-from", "pc-to"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", renderChain);
+      });
+      renderChain();
+    }
+    if (document.getElementById("pp-from")) {
+      fillSelect("pp-from", FROM, NAMES);
+      fillSelect("pp-to", TO, NAMES);
+      ["pp-from", "pp-to"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", renderPair);
+      });
+      renderPair();
+    }
+  });
+})();
