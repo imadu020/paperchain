@@ -22,10 +22,24 @@ NAV = [("/", "Chain Builder"), ("/pakistan-degree-chain/", "Pakistan degrees"),
        ("/hague-checker/", "Hague checker"), ("/pakistan-fees-and-times/", "Fees & times"),
        ("/about/", "About")]
 
-SIBLINGS = ('<div class="sib-box"><p><strong>Related free tools from the same desk:</strong> '
-            '<a href="https://web.scholarpath.workers.dev" target="_blank" rel="noopener">ScholarPath</a> — scholarships and study routes for Pakistani students · '
-            '<a href="https://citizenship-atlas.pages.dev" target="_blank" rel="noopener">Descent Atlas</a> — citizenship by descent, official sources · '
-            '<a href="https://work-abroad-finder.pages.dev" target="_blank" rel="noopener">Work-Abroad Finder</a> — official work schemes by passport and age.</p></div>')
+SISTERS = [
+    ("ScholarPath", "S", "#008000", "https://web.scholarpath.workers.dev", "Scholarships for Pakistani students, checked by a person, with deadlines and eligibility"),
+    ("Descent Atlas", "D", "#008080", "https://citizenship-atlas.pages.dev", "Citizenship by descent: check if you qualify through a parent or grandparent"),
+    ("Work-Abroad Finder", "W", "#283593", "https://work-abroad-finder.pages.dev", "Official work-abroad schemes matched to your passport and age"),
+    ("Scholarship Deadline Wire", "W", "#00693C", "https://scholarship-deadline-wire.pages.dev", "Verified scholarship closing dates and final-week checklists"),
+]
+
+def sisters():
+    cards = "".join(
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
+        f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
+        f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
+        for n, m, c, u, d in SISTERS)
+    return f"""<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid">{cards}</div>
+</section>
+"""
 
 def esc(s):
     return s.replace("&", "&amp;")
@@ -66,7 +80,7 @@ def header(current):
 """
 
 def footer():
-    return f"""{SIBLINGS}
+    return f"""{sisters()}
 </main>
 <footer class="site-footer">
   <div class="wrap">
