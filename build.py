@@ -55,6 +55,13 @@ def head(title, desc, path, extra=""):
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4XHN2KYMS9"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){{dataLayer.push(arguments);}}
+gtag('js', new Date());
+gtag('config', 'G-4XHN2KYMS9');
+</script>
 <link rel="canonical" href="{BASE}{path}">
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:type" content="website">
