@@ -65,4 +65,18 @@ ul.notes li{margin:.45em 0}
 input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid #b9c9dc;border-radius:10px;font-size:1rem;background:#fff}
 .btn{display:inline-block;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
 .btn:hover{background:var(--accent-dark)}
+.chain-check{width:17px;height:17px;accent-color:var(--accent);vertical-align:-2px}
+.print-row{margin:14px 0 4px}
+.faq-item{border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin:12px 0;background:#fff}
+.faq-item h3{color:var(--accent-dark)}
 @media (max-width:640px){h1{font-size:1.65rem}.hero{padding-top:24px}}
+@media print{
+  .site-header,.site-footer,.main-nav,.tool-grid,.hero,.cards,.sib-box,
+  .print-btn,.no-print,.note-box,.warn-box{display:none!important}
+  body{font-size:12pt}
+  .tool{border:none;background:#fff;padding:0;margin:0}
+  .tool h2{font-size:1.3rem}
+  ol.chain li{break-inside:avoid;border-color:#999}
+  .chain-check{appearance:none;-webkit-appearance:none;border:1.5px solid #333;border-radius:3px;background:#fff}
+  a{color:#000;text-decoration:none}
+}

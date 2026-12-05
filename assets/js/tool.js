@@ -5,10 +5,17 @@
 (function () {
   "use strict";
 
+  /* Hague status re-checked 5 Dec 2026 against the HCCH status table
+     (table last updated 30 June 2026, 130 contracting parties). Corrections
+     in this pass: Bangladesh is IN FORCE since 30 March 2025; Nigeria and
+     Nepal do NOT appear in the table; Viet Nam in force 11 Sep 2026 and
+     Algeria 9 Jul 2026 added; Thailand acceded 30 Jun 2026 but is not in
+     force until 28 Feb 2027, so it stays false here. */
   var HAGUE = {
     pakistan: true, india: true, "united-states": true, "united-kingdom": true,
-    canada: true, philippines: true, bangladesh: false, nepal: true,
-    "uae-origin": false, "saudi-arabia": true, nigeria: true, china: true,
+    canada: true, philippines: true, bangladesh: true, nepal: false,
+    "uae-origin": false, "saudi-arabia": true, nigeria: false, china: true,
+    vietnam: true, algeria: true, thailand: false,
     uae: false, qatar: false, kuwait: false, oman: true, bahrain: true,
     germany: true, australia: true, italy: true, spain: true, netherlands: true
   };
@@ -17,26 +24,31 @@
     pakistan: "Pakistan", india: "India", "united-states": "United States",
     "united-kingdom": "United Kingdom", canada: "Canada", philippines: "Philippines",
     bangladesh: "Bangladesh", nepal: "Nepal", "saudi-arabia": "Saudi Arabia",
-    nigeria: "Nigeria", china: "China",
+    nigeria: "Nigeria", china: "China", vietnam: "Viet Nam", algeria: "Algeria",
+    thailand: "Thailand",
     uae: "United Arab Emirates", qatar: "Qatar", kuwait: "Kuwait", oman: "Oman",
     bahrain: "Bahrain", germany: "Germany", australia: "Australia",
     italy: "Italy", spain: "Spain", netherlands: "Netherlands"
   };
 
   var FROM = ["pakistan", "india", "united-states", "united-kingdom", "canada",
-    "philippines", "bangladesh", "nepal", "saudi-arabia", "nigeria", "china"];
+    "philippines", "bangladesh", "nepal", "saudi-arabia", "nigeria", "china",
+    "vietnam", "algeria", "thailand"];
   var TO = ["uae", "qatar", "kuwait", "saudi-arabia", "oman", "bahrain",
     "united-kingdom", "united-states", "germany", "canada", "australia",
-    "china", "italy", "spain", "netherlands", "pakistan"];
+    "china", "italy", "spain", "netherlands", "pakistan", "bangladesh",
+    "vietnam", "algeria", "thailand"];
 
   var DOCS = {
     degree: "Degree or transcript (university)",
     school: "Matric / intermediate certificate",
     birth: "Birth certificate",
     marriage: "Marriage certificate",
+    frc: "Family Registration Certificate (FRC)",
     police: "Police character certificate",
     poa: "Power of attorney / affidavit",
-    commercial: "Commercial document"
+    commercial: "Commercial / company document",
+    invoice: "Commercial invoice / certificate of origin"
   };
 
   function preSteps(from, doc) {
@@ -52,6 +64,10 @@
           ["Hold the computerised certificate", "You need the computerised birth certificate issued through the Union Council / NADRA record. The old manual certificate is one of the most common rejection reasons at the foreign-ministry step."]];
         case "marriage": return [
           ["Hold the computerised marriage certificate", "For foreign use you normally need the NADRA computerised Marriage Registration Certificate from the Union Council — the Nikah Nama alone is usually not accepted abroad."]];
+        case "frc": return [
+          ["Get the FRC from NADRA first", "NADRA issues the Family Registration Certificate from its own database record — by birth, by marriage, by adoption, or a combined certificate — through the Pak ID app or a NADRA centre. A family member who is missing from the NADRA record cannot appear on the FRC, so correct the record first; the FRC itself is the document MOFA then attests."]];
+        case "invoice": return [
+          ["Chamber of Commerce countersignature first", "MOFA Pakistan's own attestation SOPs require commercial and business documents to be signed by the company executives and countersigned by the local Chamber of Commerce & Industry, and licences of manufacture, invoices and certificates of origin are attested or issued by the concerned chamber. MOFA will not take the document before that step."]];
         case "police": return [
           ["Get the police character certificate", "Issued by your district police; many districts run it through the provincial police online portal or a Khidmat centre. It usually carries a short validity (often around six months), so get it late in your chain, not first."]];
         case "poa": return [
@@ -83,7 +99,7 @@
 
   function apostilleStep(from, doc) {
     if (from === "pakistan") {
-      var fee = doc === "commercial" ? "Rs 12,000" : (doc === "poa" ? "Rs 4,500" : "Rs 3,000");
+      var fee = (doc === "commercial" || doc === "invoice") ? "Rs 12,000" : (doc === "poa" ? "Rs 4,500" : "Rs 3,000");
       return ["MOFA apostille — the last step",
         "Register first on MOFA's apostille portal (online registration has been compulsory since 27 July 2026), submit the application, pay the fee — " + fee + " per document for this document type — and complete the process at your chosen MOFA office or through the digital system. Since 12 October 2026 MOFA runs a Digital Attestation System that emails an e-Certificate for most cases."];
     }
@@ -102,6 +118,16 @@
     } else {
       steps.push(["Foreign ministry attestation",
         "Your own foreign ministry attests the document. This stamp is what the destination's embassy will build on — the embassy will not touch the document without it."]);
+    }
+    if (to === "uae" && from === "pakistan") {
+      if (doc === "invoice") {
+        steps.push(["eDAS 2.0 — not the embassy attestation service",
+          "The UAE Embassy in Islamabad does not attest commercial invoices or certificates of origin. The UAE Ministry of Foreign Affairs directs those documents to its eDAS 2.0 service on the UAE MoFA website instead (UAE MoFA's own attestation page for Islamabad, checked 5 December 2026)."]);
+      } else {
+        steps.push(["UAE digital attestation — embassy + UAE MoFA in one application",
+          "You no longer queue at the embassy counter. Apply on the UAE MoFA website with a UAE Pass login, select Pakistan as the country of issuance, fill in the application and pay. A MoFA-approved service provider arranges collection of your ORIGINAL documents within 24 hours of a successful submission, and you receive the digitally attested document by email — certified by both the UAE Embassy in Islamabad and the UAE Ministry of Foreign Affairs. UAE MoFA states most requests complete within 2–3 business days, with originals returned by courier within 24–48 hours of release (48–72 hours for remote areas). 'Digital' describes the certificate, not the paper: the original physical document is still required, and a laminated document cannot be attested."]);
+      }
+      return steps;
     }
     steps.push([NAMES[to] + " embassy attestation",
       "The " + NAMES[to] + " embassy or consulate in " + NAMES[from] + " adds its attestation. Embassy fees and appointment rules change often and differ by document — check the embassy's own current fee list before you go; do not trust an agent's figure."]);
@@ -164,9 +190,10 @@
     if (!r) { out.innerHTML = ""; return; }
     var html = '<div class="route-banner route-' + r.route + '">' + r.note + "</div><ol class=\"chain\">";
     r.steps.forEach(function (s) {
-      html += "<li><strong>" + s[0] + "</strong><span>" + s[1] + "</span></li>";
+      html += '<li><strong><input type="checkbox" class="chain-check" aria-label="Mark step done"> ' + s[0] + "</strong><span>" + s[1] + "</span></li>";
     });
     html += "</ol>";
+    html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <span class="small">Prints just this chain as a tick-off checklist — nothing is uploaded or saved.</span></p>';
     html += '<p class="take-note"><strong>Take with you at every step:</strong> the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document — a spelling mismatch is the single most common reason a chain stalls.</p>';
     html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
     out.innerHTML = html;
