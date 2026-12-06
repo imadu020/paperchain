@@ -44,7 +44,9 @@ def sisters():
 def esc(s):
     return s.replace("&", "&amp;")
 
-def head(title, desc, path, extra=""):
+def head(title, desc, path, extra="", noindex=False):
+    robots = "noindex, follow" if noindex else "index, follow"
+    canon = "" if noindex else f'<link rel="canonical" href="{BASE}{path}">'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +54,7 @@ def head(title, desc, path, extra=""):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{robots}">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4XHN2KYMS9"></script>
@@ -62,13 +64,14 @@ function gtag(){{dataLayer.push(arguments);}}
 gtag('js', new Date());
 gtag('config', 'G-4XHN2KYMS9');
 </script>
-<link rel="canonical" href="{BASE}{path}">
+{canon}
 <meta property="og:site_name" content="{NAME}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{BASE}{path}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="{BASE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/css/style.css">
@@ -524,7 +527,7 @@ def build():
     reg("/privacy/", "Privacy — PaperChain", "PaperChain privacy: the builder runs in your browser; nothing you select is sent or stored; no documents are ever requested.", body)
 
     # 404
-    html404 = head("Page not found — PaperChain", "This page does not exist on PaperChain.", "/404.html") + header("") + \
+    html404 = head("Page not found — PaperChain", "This page does not exist on PaperChain.", "/404.html", noindex=True) + header("") + \
       '<section class="hero"><h1>That page is not in the chain</h1><p class="lede">The page you asked for does not exist. Start again from the <a href="/">chain builder</a>.</p></section>' + footer()
     with open(os.path.join(ROOT, "404.html"), "w") as f: f.write(html404)
 
