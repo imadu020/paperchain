@@ -14,9 +14,19 @@ INDEXNOW_KEY = "19af1c65a39c09660ee6a418aecb09de"
 ACCENT = "#0D47A1"
 NAME = "PaperChain"
 
-LOGO = ('<svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true">'
-        '<path d="M24 40a10 10 0 0 1 0-14l8-8a10 10 0 1 1 14 14l-4 4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>'
-        '<path d="M40 24a10 10 0 0 1 0 14l-8 8a10 10 0 1 1-14-14l4-4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>')
+LOGO = ('<svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">'
+        '<rect x="27" y="9" width="24" height="35" rx="5" fill="#fff" opacity="0.45"/>'
+        '<rect x="13" y="20" width="24" height="35" rx="5" fill="#fff"/>'
+        '<path d="M30 20 L37 27 L30 27 Z" fill="#0D47A1"/>'
+        '<rect x="18" y="33" width="14" height="3.4" rx="1.7" fill="#0D47A1"/>'
+        '<rect x="18" y="41" width="9.5" height="3.4" rx="1.7" fill="#0D47A1"/></svg>')
+
+FAVICON_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0D47A1"/>'
+        '<rect x="27" y="9" width="24" height="35" rx="5" fill="#FFFFFF" opacity="0.45"/>'
+        '<rect x="13" y="20" width="24" height="35" rx="5" fill="#FFFFFF"/>'
+        '<path d="M30 20 L37 27 L30 27 Z" fill="#0D47A1"/>'
+        '<rect x="18" y="33" width="14" height="3.4" rx="1.7" fill="#0D47A1"/>'
+        '<rect x="18" y="41" width="9.5" height="3.4" rx="1.7" fill="#0D47A1"/></svg>')
 
 NAV = [("/", "Chain Builder"), ("/pakistan-degree-chain/", "Pakistan degrees"),
        ("/hague-checker/", "Hague checker"), ("/pakistan-fees-and-times/", "Fees & times"),
@@ -75,6 +85,11 @@ gtag('config', 'G-4XHN2KYMS9');
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -586,11 +601,9 @@ def build():
       '<section class="hero"><h1>That page is not in the chain</h1><p class="lede">The page you asked for does not exist. Start again from the <a href="/">chain builder</a>.</p></section>' + footer()
     with open(os.path.join(ROOT, "404.html"), "w") as f: f.write(html404)
 
-    # favicon
+    # favicon (logo programme, 8 Dec 2026 — linked-pages mark; PNG/ICO set rendered from logo.svg)
     with open(os.path.join(ROOT, "favicon.svg"), "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0D47A1"/>'
-                '<path d="M24 40a10 10 0 0 1 0-14l8-8a10 10 0 1 1 14 14l-4 4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>'
-                '<path d="M40 24a10 10 0 0 1 0 14l-8 8a10 10 0 1 1-14-14l4-4" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>')
+        f.write(FAVICON_SVG)
 
     # robots + sitemap + indexnow key
     with open(os.path.join(ROOT, "robots.txt"), "w") as f:
