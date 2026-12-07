@@ -36,7 +36,8 @@ def sisters():
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
         for n, m, c, u, d in SISTERS)
     return f"""<section class="sisters">
-  <h2>Related sites</h2>
+  <p class="eyebrow">Keep going</p>
+  <h2>Related sites.</h2>
   <div class="sister-grid">{cards}</div>
 </section>
 """
@@ -75,6 +76,9 @@ gtag('config', 'G-4XHN2KYMS9');
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/assets/css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 {extra}</head>
 """
 
@@ -167,7 +171,8 @@ def directory():
             for n, u, l in entries)
         groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
     return ('<section class="fleet-dir" id="all-our-websites">\n'
-            '  <h2>All our websites</h2>\n'
+            '  <p class="eyebrow">The WebMint fleet</p>\n'
+            '  <h2>All our websites.</h2>\n'
             '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
             f'  <div class="fleet-grid">{groups}</div>\n'
             '</section>\n')
@@ -246,21 +251,16 @@ def reg(path, title, desc, body, schema="page", extra_schema=""):
 
 # ---------------------------------------------------------------- home / builder
 TOOL_HTML = """
-<section class="hero">
-<p class="kicker">Attestation, step by step</p>
-<h1>Your document. Your two countries. Your exact chain.</h1>
+<section class="hero-band band">
+<div class="band-in">
+<p class="eyebrow eyebrow-on-deep">Attestation, step by step</p>
+<h1>Your document. Your two countries. Your <span class="h1-accent">exact chain.</span></h1>
 <p class="lede">Attestation is the step nobody explains properly: which office first, what it costs, and where people get rejected. Pick your document, the country that issued it, and the country where you will use it — PaperChain builds your ordered chain.</p>
 <p class="free-line"><strong>Free, no sign-up</strong> — the builder works the moment this page loads. One honest limit: PaperChain gives you the route; it never handles your documents, and the official portal named on each step is the final word.</p>
-<div class="stats-strip" aria-label="What the builder covers">
-<span><strong>9</strong> document types</span>
-<span><strong>14</strong> issuing countries</span>
-<span><strong>20</strong> destination countries</span>
-<span><strong>14</strong> free pages of chains &amp; guides</span>
-</div>
-</section>
-<section class="tool" aria-label="Chain builder">
-<h2>Build my chain</h2>
-<p class="tool-demo"><button type="button" class="btn btn-ghost" id="pc-example">▶ See an example: a Pakistan degree going to the UAE</button> <span class="small">Fills the builder and shows the full chain in seconds — then change any field to make it yours.</span></p>
+<section class="tool" id="builder" aria-label="Chain builder">
+<p class="eyebrow">The builder</p>
+<h2>Build my chain.</h2>
+<p class="tool-demo"><button type="button" class="btn btn-ghost" id="pc-example"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:2px"><path d="M3 1.8 10 6 3 10.2Z" fill="currentColor"/></svg> See an example: a Pakistan degree going to the UAE</button> <span class="small">Fills the builder and shows the full chain in seconds — then change any field to make it yours.</span></p>
 <div class="tool-grid">
   <div class="field"><label for="pc-doc">My document</label><select id="pc-doc"></select></div>
   <div class="field"><label for="pc-from">Issued in</label><select id="pc-from"></select></div>
@@ -269,6 +269,25 @@ TOOL_HTML = """
 <div class="result" id="pc-result" aria-live="polite"></div>
 <div class="recent no-print" id="pc-recent"></div>
 </section>
+<div class="proof-row" aria-label="What the builder covers">
+<div class="stat"><strong>9</strong><span>document types</span></div>
+<div class="stat"><strong>14</strong><span>issuing countries</span></div>
+<div class="stat"><strong>20</strong><span>destination countries</span></div>
+<div class="stat"><strong>14</strong><span>free pages of chains &amp; guides</span></div>
+</div>
+</div>
+</section>
+<div class="product-panel no-print" aria-label="An example chain built by PaperChain">
+<div class="panel-head"><span class="panel-title">A real chain, in order.</span><span class="small">Degree · issued in Pakistan · used in the United Arab Emirates</span></div>
+<div class="route-banner route-embassy">Full embassy chain — the United Arab Emirates is not a Hague Apostille country, so the apostille does not work there.</div>
+<ol class="chain">
+<li><strong>Your university verifies your record</strong><span>HEC sends your attestation application to the university that issued the degree. Nothing moves until the university confirms your record — a slow university is the most common delay.</span></li>
+<li><strong>HEC e-attestation</strong><span>Apply on HEC's e-services portal. Fee: Rs 3,000 per document — a degree and its transcript are two documents. HEC now issues a digital e-attestation; there are no originals to post.</span></li>
+<li><strong>MOFA general attestation</strong><span>MOFA attests the document itself (this is ordinary attestation, not the apostille). MOFA charges no fee for ordinary attestation itself; since 12 October 2026 the Digital Attestation System issues e-Certificates for most cases.</span></li>
+<li><strong>UAE digital attestation — embassy + UAE MoFA in one application</strong><span>Apply on the UAE MoFA website with a UAE Pass login; a MoFA-approved provider collects your original documents, and the digitally attested document — certified by both the UAE Embassy in Islamabad and the UAE Ministry of Foreign Affairs — comes back by email.</span></li>
+</ol>
+<p class="panel-note"><strong>Published fees in this chain: Rs 3,000</strong> (HEC e-attestation). University verification and UAE digital attestation publish no fee figure. This is the builder's own output for this pair — press the example button above and it builds it live.</p>
+</div>
 <script src="/assets/js/tool.js"></script>
 """
 
@@ -287,11 +306,14 @@ HOME_FAQS = [
      "For Pakistani documents, no. The UAE Embassy in Islamabad works through the UAE MoFA digital attestation service: you apply online with a UAE Pass login, a MoFA-approved courier collects your original documents, and the digitally attested document — certified by both the Embassy and the UAE Ministry of Foreign Affairs — comes back by email, with the originals returned by courier."),
 ]
 
-HOME_FAQ_HTML = '<div class="no-print">' + h2("Chain questions, answered") + "".join(
-    f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in HOME_FAQS) + "</div>"
+HOME_FAQ_HTML = ('<section class="band band-tint"><div class="band-in band-section no-print">'
+    '<p class="eyebrow">Questions</p>' + h2("Chain questions, answered.") + "".join(
+    f'<div class="faq-item"><h3>{q}</h3><p>{a}</p></div>' for q, a in HOME_FAQS) + "</div></section>")
 
 HOME_CARDS = """
-<h2>The chains people build most</h2>
+<section class="band-section">
+<p class="eyebrow">Popular chains</p>
+<h2>The chains people build most.</h2>
 <div class="cards">
 <a class="card" href="/pakistan-degree-chain/"><span class="card-title">Pakistan degree chain</span><span class="card-ex">University → HEC → MOFA → embassy, in the right order, with the fees HEC and MOFA actually publish.</span><span class="card-go">Read the chain →</span></a>
 <a class="card" href="/pakistan-personal-documents/"><span class="card-title">Pakistan personal documents</span><span class="card-ex">Birth, marriage and police certificates — which version counts, and why the old manual certificates get rejected.</span><span class="card-go">Read the chain →</span></a>
@@ -302,12 +324,25 @@ HOME_CARDS = """
 <a class="card" href="/uae-digital-attestation/"><span class="card-title">UAE digital attestation</span><span class="card-ex">The UAE Embassy in Islamabad no longer works over the counter: one online application, courier pickup of your originals, both UAE stamps by email.</span><span class="card-go">See how it works →</span></a>
 <a class="card" href="/hague-change-log/"><span class="card-title">Hague change log</span><span class="card-ex">Who joined the Apostille Convention and when — China, Canada, Bangladesh, Viet Nam and the rest, with the dates that rewrote old routes.</span><span class="card-go">Read the log →</span></a>
 </div>
+</section>
 """
 
-HOME_BODY = TOOL_HTML + HOME_CARDS + HOME_FAQ_HTML + '<div class="no-print">' + h2("Why this exists") + p(
+CLOSING_BAND = """
+<section class="closing-band band">
+<div class="band-in">
+<p class="eyebrow eyebrow-on-deep">PaperChain</p>
+<h2>Your document. Your two countries. Your exact chain.</h2>
+<p>Pick your document, the country that issued it and the country where you will use it — the builder at the top of this page turns them into your ordered steps, with the published fees.</p>
+<a class="btn-on-deep" href="#builder">Build your chain</a>
+<p class="fine-line">One honest limit: PaperChain gives you the route; it never handles your documents, and the official portal named on each step is the final word.</p>
+</div>
+</section>
+"""
+
+HOME_BODY = TOOL_HTML + HOME_CARDS + HOME_FAQ_HTML + '<section class="band-section no-print">' + '<p class="eyebrow">Why PaperChain</p>' + h2("Why this exists.") + p(
     "Every scholarship winner and every Gulf worker passes through the same wall: a foreign office will not accept your document until a chain of offices back home has stamped it, in the right order. The official information exists — the Hague Conference (HCCH) publishes the country table, and each ministry publishes its own step — but nobody assembles <em>your</em> document and <em>your</em> two countries into one ordered list. That assembly is all PaperChain does, and it is free.") + p(
     "Two routes exist. If both of your countries are in the Hague Apostille Convention, one <strong>apostille</strong> certificate replaces the whole chain of embassy stamps. If either country is outside it, you run the <strong>full embassy chain</strong>: issuer, education authority where relevant, foreign ministry, then the destination's embassy. The builder above knows which route your pair takes — and if you only want the route verdict, use the <a href=\"/hague-checker/\">Hague checker</a>.") + note(
-    "<strong>Pakistan changed this year:</strong> MOFA made online registration compulsory for apostilles on 27 July 2026, and on 12 October 2026 its Digital Attestation System began issuing e-Certificates for most attestation and apostille cases. Pages here carry those dates; if a blog or an agent gives you the old walk-in-only routine, it is out of date.") + "</div>"
+    "<strong>Pakistan changed this year:</strong> MOFA made online registration compulsory for apostilles on 27 July 2026, and on 12 October 2026 its Digital Attestation System began issuing e-Certificates for most attestation and apostille cases. Pages here carry those dates; if a blog or an agent gives you the old walk-in-only routine, it is out of date.") + "</section>" + CLOSING_BAND
 
 # ---------------------------------------------------------------- content pages
 def build():
