@@ -231,7 +231,7 @@ def warn(t): return f'<div class="warn-box"><p>{t}</p></div>'
 def table(head_cells, rows):
     th = "".join(f"<th>{c}</th>" for c in head_cells)
     trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
-    return f'<table class="data"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
+    return f'<div class="table-scroll"><table class="data"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>'
 
 def schema_faq(faqs):
     data = {"@context": "https://schema.org", "@type": "FAQPage",
