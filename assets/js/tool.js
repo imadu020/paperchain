@@ -169,7 +169,103 @@
     return { kind: "embassy", text: NAMES[from] + " → " + NAMES[to] + ": full embassy chain. " + NAMES[from] + " is not a Hague party, so it cannot issue an apostille even though " + NAMES[to] + " accepts them." };
   }
 
-  var api = { buildChain: buildChain, pairStatus: pairStatus, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS };
+  /* ---- Chain cost total (Wave C) ----
+     Sums ONLY the fees a step itself publishes in its own text. A step whose
+     text names no fee is "fee not published": it is listed as such and
+     EXCLUDED from the total — a missing fee is never estimated. Fees are
+     summed per currency only; currencies are never converted or combined
+     (the site holds no exchange rates). */
+  function stepFee(step) {
+    var text = (step && step[1]) || "";
+    var m = text.match(/(Rs|AED|USD|EUR|GBP|\$|€|£)\s*([\d,]+(?:\.\d+)?)/);
+    if (m) return { currency: m[1], amount: parseFloat(m[2].replace(/,/g, "")) };
+    /* The one step that publishes "no fee" is MOFA Pakistan general
+       attestation — a published fee of Rs 0. */
+    if (/charges no fee/i.test(text)) return { currency: "Rs", amount: 0 };
+    return null;
+  }
+
+  function chainCost(r) {
+    var totals = [], published = [], unpublished = [];
+    ((r && r.steps) || []).forEach(function (s) {
+      var f = stepFee(s);
+      if (!f) { unpublished.push(s[0]); return; }
+      published.push({ title: s[0], currency: f.currency, amount: f.amount });
+      var slot = null;
+      totals.forEach(function (t) { if (t.currency === f.currency) slot = t; });
+      if (!slot) { slot = { currency: f.currency, amount: 0 }; totals.push(slot); }
+      slot.amount += f.amount;
+    });
+    return { totals: totals, published: published, unpublished: unpublished };
+  }
+
+  function formatFee(currency, amount) {
+    var fixed = amount % 1 === 0 ? String(amount) : amount.toFixed(2);
+    var parts = fixed.split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return currency + " " + parts.join(".");
+  }
+
+  /* Plain-text cost lines, shared verbatim by the on-page cost box and the
+     downloadable checklist so the two can never disagree. */
+  function costLines(cost) {
+    var lines = [];
+    if (cost.totals.length === 1) {
+      lines.push("Published fees total: " + formatFee(cost.totals[0].currency, cost.totals[0].amount) + " (total of published fees only)");
+    } else if (cost.totals.length > 1) {
+      lines.push("Published fees total (total of published fees only), by currency: " +
+        cost.totals.map(function (t) { return formatFee(t.currency, t.amount); }).join(" · ") +
+        " — currencies are never converted or combined.");
+    } else {
+      lines.push("Published fees total: no step in this chain publishes a fee, so there is no total to show — check each step's official portal for its current fee.");
+    }
+    cost.unpublished.forEach(function (t) {
+      lines.push("Fee not published: " + t + " — excluded from the total.");
+    });
+    return lines;
+  }
+
+  function chainToText(doc, from, to, r) {
+    var lines = ["PaperChain — my attestation chain",
+      DOCS[doc] + " · " + NAMES[from] + " → " + NAMES[to], "", r.note, ""];
+    r.steps.forEach(function (s, i) { lines.push((i + 1) + ". [ ] " + s[0], "   " + s[1], ""); });
+    lines.push.apply(lines, costLines(chainCost(r)));
+    lines.push("", "Take with you at every step: the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document.",
+      "", "Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.",
+      "Built free at https://paperchain.pages.dev/");
+    return lines.join("\n");
+  }
+
+  /* ---- Chain share link (Wave C) ----
+     Encodes document / issuing country / destination ONLY. The visitor's
+     ticked progress is personal, lives in localStorage, and is never put
+     in the link — opening a link rebuilds the identical route, unticked. */
+  function encodeChainParams(doc, from, to) {
+    if (!DOCS[doc] || !NAMES[from] || !NAMES[to]) return null;
+    return "doc=" + encodeURIComponent(doc) + "&from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to);
+  }
+
+  function parseChainParams(search) {
+    if (!search) return null;
+    var params = {};
+    String(search).replace(/^\?/, "").split("&").forEach(function (pair) {
+      var kv = pair.split("=");
+      if (kv.length !== 2) return;
+      try { params[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1].replace(/\+/g, " ")); } catch (e) {}
+    });
+    if (!DOCS[params.doc] || !NAMES[params.from] || !NAMES[params.to]) return null;
+    return { doc: params.doc, from: params.from, to: params.to };
+  }
+
+  function chainShareUrl(doc, from, to, base) {
+    var q = encodeChainParams(doc, from, to);
+    if (!q) return null;
+    return (base || "https://paperchain.pages.dev/") + "?" + q;
+  }
+
+  var api = { buildChain: buildChain, pairStatus: pairStatus, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS,
+    stepFee: stepFee, chainCost: chainCost, formatFee: formatFee, costLines: costLines, chainToText: chainToText,
+    encodeChainParams: encodeChainParams, parseChainParams: parseChainParams, chainShareUrl: chainShareUrl };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
 
   function fillSelect(id, values, labels) {
@@ -190,16 +286,6 @@
   }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function chainKey(doc, from, to) { return doc + "|" + from + "|" + to; }
-
-  function chainToText(doc, from, to, r) {
-    var lines = ["PaperChain — my attestation chain",
-      DOCS[doc] + " · " + NAMES[from] + " → " + NAMES[to], "", r.note, ""];
-    r.steps.forEach(function (s, i) { lines.push((i + 1) + ". [ ] " + s[0], "   " + s[1], ""); });
-    lines.push("Take with you at every step: the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document.",
-      "", "Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.",
-      "Built free at https://paperchain.pages.dev/");
-    return lines.join("\n");
-  }
 
   function downloadChecklist() {
     var doc = document.getElementById("pc-doc").value;
@@ -263,6 +349,17 @@
       html += '<li><strong><input type="checkbox" class="chain-check" data-step="' + i + '"' + (done.indexOf(i) >= 0 ? " checked" : "") + ' aria-label="Mark step done"> ' + s[0] + "</strong><span>" + s[1] + "</span></li>";
     });
     html += "</ol>";
+    var cost = chainCost(r);
+    var costHtml = '<div class="cost-box">';
+    costLines(cost).forEach(function (line, i) {
+      costHtml += i === 0 ? '<p class="cost-head"><strong>' + line + "</strong></p>" : '<p class="cost-line">' + line + "</p>";
+    });
+    costHtml += '<p class="small">The fees above are the published figures named on the steps of this chain, per document. PaperChain gives you the route only — the official portal named on each step is the final word on what you will actually pay.</p></div>';
+    html += costHtml;
+    var shareUrl = chainShareUrl(doc, from, to, window.location.origin + window.location.pathname);
+    if (shareUrl) {
+      html += '<p class="share-row no-print"><a class="btn btn-ghost" href="' + shareUrl + '">Share this chain</a> <button type="button" class="btn btn-ghost" id="pc-copy-link">Copy share link</button> <span class="small">The link shares the route only — your ticked progress is personal, stays on this device, and is never in the link.</span></p>';
+    }
     html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <button type="button" class="btn dl-btn" id="pc-download">Download checklist (.txt)</button> <span class="small">Your ticks and choices are saved on this device only, so you can come back and pick up where you left off — nothing is uploaded.</span></p>';
     html += '<p class="take-note"><strong>Take with you at every step:</strong> the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document — a spelling mismatch is the single most common reason a chain stalls.</p>';
     html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
@@ -278,6 +375,21 @@
     });
     var dl = document.getElementById("pc-download");
     if (dl) dl.addEventListener("click", downloadChecklist);
+    var cp = document.getElementById("pc-copy-link");
+    if (cp) cp.addEventListener("click", function () {
+      var url = chainShareUrl(document.getElementById("pc-doc").value,
+        document.getElementById("pc-from").value,
+        document.getElementById("pc-to").value,
+        window.location.origin + window.location.pathname);
+      if (!url) return;
+      function done() {
+        cp.textContent = "Link copied ✓";
+        setTimeout(function () { cp.textContent = "Copy share link"; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, function () { window.prompt("Copy this share link:", url); });
+      } else { window.prompt("Copy this share link:", url); }
+    });
     renderRecent();
   }
 
@@ -295,7 +407,10 @@
       fillSelect("pc-doc", Object.keys(DOCS), DOCS);
       fillSelect("pc-from", FROM, NAMES);
       fillSelect("pc-to", TO, NAMES);
-      var saved = lsGet(LS_SEL, null);
+      /* A shared link (?doc=&from=&to=) rebuilds that exact chain and wins
+         over the saved selection. It carries the route only — no progress. */
+      var linked = parseChainParams(window.location.search);
+      var saved = linked || lsGet(LS_SEL, null);
       if (saved) {
         if (DOCS[saved.doc]) document.getElementById("pc-doc").value = saved.doc;
         if (NAMES[saved.from]) document.getElementById("pc-from").value = saved.from;

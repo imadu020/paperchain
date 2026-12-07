@@ -40,6 +40,12 @@ ol.chain li{counter-increment:step;position:relative;background:#fff;border:1px 
 ol.chain li::before{content:counter(step);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 ol.chain li strong{display:block;font-size:1.02rem}
 ol.chain li span{color:#33475c;font-size:.96rem}
+.cost-box{background:#fff;border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0}
+.cost-box p{margin:4px 0}
+.cost-head{font-size:1.05rem;color:var(--accent-dark)}
+.cost-line{font-size:.94rem;color:#33475c}
+.share-row{margin:12px 0}
+.share-row .btn{text-decoration:none}
 .take-note,.fine-note{font-size:.92rem}
 .fine-note{color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:20px 0}
