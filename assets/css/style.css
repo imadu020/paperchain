@@ -67,12 +67,26 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 .btn:hover{background:var(--accent-dark)}
 .chain-check{width:17px;height:17px;accent-color:var(--accent);vertical-align:-2px}
 .print-row{margin:14px 0 4px}
+.free-line{max-width:46rem}
+.stats-strip{display:flex;flex-wrap:wrap;gap:10px 26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 2px;margin:18px 0 4px}
+.stats-strip span{color:var(--muted);font-size:.95rem}
+.stats-strip strong{color:var(--accent-dark);font-size:1.15rem;margin-right:4px}
+.btn-ghost{background:#fff;color:var(--accent);border:2px solid var(--accent);padding:10px 18px}
+.btn-ghost:hover{background:var(--soft);color:var(--accent-dark)}
+.tool-demo{margin:0 0 14px}
+.dl-btn{background:#fff;color:var(--accent);border:2px solid var(--accent);padding:10px 20px}
+.dl-btn:hover{background:var(--soft);color:var(--accent-dark)}
+.recent{margin-top:16px}
+.recent-label{font-weight:700;margin:0 0 8px}
+.recent-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fff;border:1.5px solid var(--accent);color:var(--accent-dark);border-radius:999px;padding:7px 14px;font-size:.9rem;cursor:pointer}
+.chip:hover{background:var(--soft)}
 .faq-item{border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin:12px 0;background:#fff}
 .faq-item h3{color:var(--accent-dark)}
 @media (max-width:640px){h1{font-size:1.65rem}.hero{padding-top:24px}}
 @media print{
   .site-header,.site-footer,.main-nav,.tool-grid,.hero,.cards,.sib-box,.ad-slot,
-  .print-btn,.no-print,.note-box,.warn-box{display:none!important}
+  .print-btn,.dl-btn,.no-print,.note-box,.warn-box{display:none!important}
   body{font-size:12pt}
   .tool{border:none;background:#fff;padding:0;margin:0}
   .tool h2{font-size:1.3rem}

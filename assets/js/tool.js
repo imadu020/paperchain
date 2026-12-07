@@ -181,6 +181,70 @@
     });
   }
 
+  /* ---- Saved state (this device only, via localStorage) ---- */
+  var LS_SEL = "paperchain.selection", LS_PROG = "paperchain.progress", LS_RECENT = "paperchain.recent";
+  var SMARTLINK_URL = "https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db";
+  function lsGet(k, fallback) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function chainKey(doc, from, to) { return doc + "|" + from + "|" + to; }
+
+  function chainToText(doc, from, to, r) {
+    var lines = ["PaperChain — my attestation chain",
+      DOCS[doc] + " · " + NAMES[from] + " → " + NAMES[to], "", r.note, ""];
+    r.steps.forEach(function (s, i) { lines.push((i + 1) + ". [ ] " + s[0], "   " + s[1], ""); });
+    lines.push("Take with you at every step: the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document.",
+      "", "Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.",
+      "Built free at https://paperchain.pages.dev/");
+    return lines.join("\n");
+  }
+
+  function downloadChecklist() {
+    var doc = document.getElementById("pc-doc").value;
+    var from = document.getElementById("pc-from").value;
+    var to = document.getElementById("pc-to").value;
+    var r = buildChain(doc, from, to);
+    if (!r) return;
+    var blob = new Blob([chainToText(doc, from, to, r)], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "paperchain-" + doc + "-" + from + "-to-" + to + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    /* Sponsored link: opens once per session, in a new tab; the download above is never blocked or delayed by it. */
+    try {
+      if (!sessionStorage.getItem("paperchain.sponsored")) {
+        sessionStorage.setItem("paperchain.sponsored", "1");
+        window.open(SMARTLINK_URL, "_blank", "noopener");
+      }
+    } catch (e) {}
+  }
+
+  function renderRecent() {
+    var box = document.getElementById("pc-recent");
+    if (!box) return;
+    var recent = lsGet(LS_RECENT, []);
+    if (!recent.length) { box.innerHTML = ""; return; }
+    var html = '<p class="recent-label">My recent chains <span class="small">(saved on this device only — nothing is uploaded)</span></p><div class="recent-chips">';
+    recent.forEach(function (it) {
+      html += '<button type="button" class="chip" data-doc="' + it.doc + '" data-from="' + it.from + '" data-to="' + it.to + '">' +
+        DOCS[it.doc] + ": " + NAMES[it.from] + " → " + NAMES[it.to] + "</button>";
+    });
+    html += "</div>";
+    box.innerHTML = html;
+    box.querySelectorAll(".chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.getElementById("pc-doc").value = chip.getAttribute("data-doc");
+        document.getElementById("pc-from").value = chip.getAttribute("data-from");
+        document.getElementById("pc-to").value = chip.getAttribute("data-to");
+        renderChain();
+      });
+    });
+  }
+
   function renderChain() {
     var doc = document.getElementById("pc-doc").value;
     var from = document.getElementById("pc-from").value;
@@ -188,15 +252,33 @@
     var out = document.getElementById("pc-result");
     var r = buildChain(doc, from, to);
     if (!r) { out.innerHTML = ""; return; }
+    lsSet(LS_SEL, { doc: doc, from: from, to: to });
+    var key = chainKey(doc, from, to);
+    var recent = lsGet(LS_RECENT, []).filter(function (it) { return chainKey(it.doc, it.from, it.to) !== key; });
+    recent.unshift({ doc: doc, from: from, to: to });
+    lsSet(LS_RECENT, recent.slice(0, 5));
+    var done = lsGet(LS_PROG, {})[key] || [];
     var html = '<div class="route-banner route-' + r.route + '">' + r.note + "</div><ol class=\"chain\">";
-    r.steps.forEach(function (s) {
-      html += '<li><strong><input type="checkbox" class="chain-check" aria-label="Mark step done"> ' + s[0] + "</strong><span>" + s[1] + "</span></li>";
+    r.steps.forEach(function (s, i) {
+      html += '<li><strong><input type="checkbox" class="chain-check" data-step="' + i + '"' + (done.indexOf(i) >= 0 ? " checked" : "") + ' aria-label="Mark step done"> ' + s[0] + "</strong><span>" + s[1] + "</span></li>";
     });
     html += "</ol>";
-    html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <span class="small">Prints just this chain as a tick-off checklist — nothing is uploaded or saved.</span></p>';
+    html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <button type="button" class="btn dl-btn" id="pc-download">Download checklist (.txt)</button> <span class="small">Your ticks and choices are saved on this device only, so you can come back and pick up where you left off — nothing is uploaded.</span></p>';
     html += '<p class="take-note"><strong>Take with you at every step:</strong> the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document — a spelling mismatch is the single most common reason a chain stalls.</p>';
     html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
     out.innerHTML = html;
+    out.querySelectorAll(".chain-check").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var prog = lsGet(LS_PROG, {});
+        var arr = [];
+        out.querySelectorAll(".chain-check").forEach(function (c) { if (c.checked) arr.push(parseInt(c.getAttribute("data-step"), 10)); });
+        prog[key] = arr;
+        lsSet(LS_PROG, prog);
+      });
+    });
+    var dl = document.getElementById("pc-download");
+    if (dl) dl.addEventListener("click", downloadChecklist);
+    renderRecent();
   }
 
   function renderPair() {
@@ -213,8 +295,22 @@
       fillSelect("pc-doc", Object.keys(DOCS), DOCS);
       fillSelect("pc-from", FROM, NAMES);
       fillSelect("pc-to", TO, NAMES);
+      var saved = lsGet(LS_SEL, null);
+      if (saved) {
+        if (DOCS[saved.doc]) document.getElementById("pc-doc").value = saved.doc;
+        if (NAMES[saved.from]) document.getElementById("pc-from").value = saved.from;
+        if (NAMES[saved.to]) document.getElementById("pc-to").value = saved.to;
+      }
       ["pc-doc", "pc-from", "pc-to"].forEach(function (id) {
         document.getElementById(id).addEventListener("change", renderChain);
+      });
+      var ex = document.getElementById("pc-example");
+      if (ex) ex.addEventListener("click", function () {
+        document.getElementById("pc-doc").value = "degree";
+        document.getElementById("pc-from").value = "pakistan";
+        document.getElementById("pc-to").value = "uae";
+        renderChain();
+        document.getElementById("pc-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
       renderChain();
     }
