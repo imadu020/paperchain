@@ -168,8 +168,12 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 .fleet-group a strong{color:var(--accent)}
 .fleet-group a:hover{text-decoration:underline}
 
-/* ads (Adsterra, wired 5 Dec 2026) */
+/* ads (Adsterra, wired 5 Dec 2026) — CLS reserves (Phase 2): top leader
+   reserves 90px on desktop, bottom slot reserves ~280px (300x250 + native),
+   so late ad fills do not shift content. Keys/positions unchanged. */
 .ad-slot{margin:22px auto;text-align:center}
+.ad-slot.leader-slot{min-height:90px}
+.ad-slot[data-slot="page-bottom"]{min-height:280px}
 .ad-label{display:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px}
 .ad-slot.filled .ad-label{display:block}
 @media (max-width:760px){.ad-slot.leader-slot{display:none}}
@@ -179,3 +183,24 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 :focus-visible{outline:3px solid var(--brand-ink);outline-offset:2px;border-radius:4px}
 .hero-band :focus-visible,.closing-band :focus-visible,.site-footer :focus-visible{outline-color:#fff}
 .field select:focus,.field input:focus,input[type="date"]:focus,input[type="number"]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint-2);outline:none}
+
+/* ===== Phase 2: chain builds link by link + mobile hardening ===== */
+.result .route-banner{animation:pc-fade .45s cubic-bezier(.2,.7,.2,1) both}
+.result ol.chain{position:relative}
+.result ol.chain::before{content:"";position:absolute;left:29px;top:18px;bottom:18px;width:2px;background:var(--accent);opacity:.35}
+.result ol.chain li.chain-step{animation:pc-link .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pc-fade{from{opacity:0}to{opacity:1}}
+@keyframes pc-link{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce){
+  .result .route-banner,.result ol.chain li.chain-step{animation:none!important}
+}
+.precheck-line{font-weight:600;margin:14px 0 4px}
+/* touch targets + no iOS zoom: selects/buttons >=44px, form text >=16px */
+.field select,.field input{min-height:48px;font-size:16px}
+.btn,.chip{min-height:44px}
+.chip{padding:10px 14px}
+@media (max-width:480px){
+  .tool-grid{grid-template-columns:1fr}
+  .print-row .btn,.share-row .btn{width:100%;margin-bottom:8px;text-align:center}
+  .ad-slot[data-slot="page-bottom"]{min-height:280px}
+}

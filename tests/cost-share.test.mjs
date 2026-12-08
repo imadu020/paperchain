@@ -8,22 +8,27 @@ const PC = require("../assets/js/tool.js");
 let n = 0;
 const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 
-/* 1 — Seeded chain total equals the hand-summed published fees.
-   Pakistan degree → Germany (apostille route): university step publishes no
-   fee; HEC publishes Rs 3,000; MOFA apostille publishes Rs 3,000.
-   Hand sum: 3,000 + 3,000 = Rs 6,000. */
+/* 1 — Pakistan degree → Germany: CORRECTED (Phase 2 objection fix).
+   Germany objected to Pakistan's accession, so this pair is an EMBASSY
+   route, never apostille: HEC Rs 3,000 + MOFA general attestation
+   published Rs 0; the German verification step publishes no fee and is
+   excluded. Hand sum: 3,000 + 0 = Rs 3,000 (was wrongly Rs 6,000 via a
+   MOFA apostille step that has no effect in Germany). */
 {
   const r = PC.buildChain("degree", "pakistan", "germany");
+  ok(r.route === "embassy", "PK->DE route is embassy, never apostille");
   const c = PC.chainCost(r);
   ok(c.totals.length === 1 && c.totals[0].currency === "Rs", "single Rs total");
-  ok(c.totals[0].amount === 3000 + 3000, "total equals hand-summed published fees (Rs 6,000)");
-  ok(PC.costLines(c)[0] === "Published fees total: Rs 6,000 (total of published fees only)", "total line wording + label");
+  ok(c.totals[0].amount === 3000, "PK->DE total equals Rs 3,000 (HEC 3,000 + MOFA general attestation Rs 0)");
+  ok(PC.costLines(c)[0] === "Published fees total: Rs 3,000 (total of published fees only)", "total line wording + label");
+  ok(PC.buildChain("degree", "pakistan", "netherlands").route === "embassy", "PK->NL route is embassy");
 }
 
-/* MOFA apostille fee varies by document type — each published figure sums as-is. */
+/* MOFA apostille fee varies by document type — each published figure sums as-is.
+   (Tested via Italy, a true apostille destination for Pakistan.) */
 {
-  ok(PC.chainCost(PC.buildChain("poa", "pakistan", "germany")).totals[0].amount === 4500, "POA chain total Rs 4,500");
-  ok(PC.chainCost(PC.buildChain("commercial", "pakistan", "germany")).totals[0].amount === 12000, "commercial chain total Rs 12,000");
+  ok(PC.chainCost(PC.buildChain("poa", "pakistan", "italy")).totals[0].amount === 4500, "POA chain total Rs 4,500");
+  ok(PC.chainCost(PC.buildChain("commercial", "pakistan", "italy")).totals[0].amount === 12000, "commercial chain total Rs 12,000");
 }
 
 /* 2 — A chain with an unpublished-fee step excludes it and labels the total.
@@ -105,10 +110,26 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
 /* 5 — The downloadable checklist carries the same cost total + caveat. */
 {
   const txt = PC.chainToText("degree", "pakistan", "germany", PC.buildChain("degree", "pakistan", "germany"));
-  ok(txt.indexOf("Published fees total: Rs 6,000 (total of published fees only)") >= 0, "checklist shows the cost total");
+  ok(txt.indexOf("Published fees total: Rs 3,000 (total of published fees only)") >= 0, "checklist shows the corrected PK->DE cost total (Rs 3,000)");
   ok(txt.indexOf("always confirm the current fee on the official portal before you pay") >= 0, "checklist keeps the official-portal caveat");
   const txt2 = PC.chainToText("school", "pakistan", "uae", PC.buildChain("school", "pakistan", "uae"));
   ok(txt2.indexOf("Fee not published: UAE digital attestation") >= 0, "checklist lists unpublished-fee step");
+}
+
+/* 6 — Multi-document basket (Phase 2): per-document fees multiply by count. */
+{
+  const r3 = PC.buildChain("degree", "pakistan", "uae");
+  const c3 = PC.chainCost(r3, 3);
+  ok(c3.totals[0].amount === 9000, "degree PK->UAE x3 = Rs 9,000");
+  ok(PC.costLines(c3)[0] === "Published fees total: Rs 9,000 (total of published fees only — Rs 3,000 per document × 3 documents)", "x3 cost line wording");
+  const txt3 = PC.chainToText("degree", "pakistan", "uae", r3, 3);
+  ok(txt3.indexOf("3 documents") >= 0 && txt3.indexOf("Published fees total: Rs 9,000") >= 0, "checklist carries count + same total");
+  const c2 = PC.chainCost(PC.buildChain("school", "pakistan", "qatar"), 2);
+  ok(c2.totals[0].amount === 2400, "school PK->Qatar x2 = Rs 2,400");
+  /* count=1 is byte-identical to the pre-basket outputs */
+  const r1 = PC.buildChain("degree", "pakistan", "uae");
+  ok(JSON.stringify(PC.costLines(PC.chainCost(r1, 1))) === JSON.stringify(PC.costLines(PC.chainCost(r1))), "count=1 costLines identical");
+  ok(PC.chainToText("degree", "pakistan", "uae", r1, 1) === PC.chainToText("degree", "pakistan", "uae", r1), "count=1 checklist identical");
 }
 
 console.log(`cost-share tests: PASS (${n} assertions + 2,520 round-trips)`);

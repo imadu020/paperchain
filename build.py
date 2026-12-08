@@ -4,7 +4,7 @@ Colour: hard deep navy #0D47A1 on pure white.
 Facts checked 5 Dec 2026 against HCCH status table, MOFA Pakistan, HEC and IBCC
 published material. Unverified fees (embassy fees) are never printed as figures.
 Host (planned): paperchain.pages.dev"""
-import json, os
+import json, os, datetime
 
 BASE = "https://paperchain.pages.dev"
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -82,7 +82,13 @@ gtag('config', 'G-4XHN2KYMS9');
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PaperChain — attestation chain builder">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/assets/og.png">
 <meta name="theme-color" content="{ACCENT}">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -196,7 +202,7 @@ def footer():
 </main>
 <footer class="site-footer">
   <div class="wrap">
-    <p><strong>{NAME}</strong> — the attestation chain builder. Pick your document and your two countries; get your exact ordered steps. An independent information tool, not a government website and not an attestation service — we never handle your documents.</p>
+    <p><strong>{NAME}</strong> — the attestation chain builder. Pick your document and your two countries; get your ordered steps, step by step. An independent information tool, not a government website and not an attestation service — we never handle your documents.</p>
     <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db" target="_blank" rel="sponsored noopener">Sponsored</a></p>
     <p class="foot-note">Information, not legal advice. Facts checked on {CHECKED_LONG} against the HCCH status table and the official pages of MOFA, HEC and IBCC. Fees and rules change — the official portal named on each page is the final word.</p>
   </div>
@@ -269,7 +275,7 @@ TOOL_HTML = """
 <section class="hero-band band">
 <div class="band-in">
 <p class="eyebrow eyebrow-on-deep">Attestation, step by step</p>
-<h1>Your document. Your two countries. Your <span class="h1-accent">exact chain.</span></h1>
+<h1>Your document. Your two countries. Your <span class="h1-accent">chain, step by step.</span></h1>
 <p class="lede">Attestation is the step nobody explains properly: which office first, what it costs, and where people get rejected. Pick your document, the country that issued it, and the country where you will use it — PaperChain builds your ordered chain.</p>
 <p class="free-line"><strong>Free, no sign-up</strong> — the builder works the moment this page loads. One honest limit: PaperChain gives you the route; it never handles your documents, and the official portal named on each step is the final word.</p>
 <section class="tool" id="builder" aria-label="Chain builder">
@@ -280,6 +286,7 @@ TOOL_HTML = """
   <div class="field"><label for="pc-doc">My document</label><select id="pc-doc"></select></div>
   <div class="field"><label for="pc-from">Issued in</label><select id="pc-from"></select></div>
   <div class="field"><label for="pc-to">I will use it in</label><select id="pc-to"></select></div>
+  <div class="field"><label for="pc-count">Number of documents</label><select id="pc-count"><option value="1">1 document</option><option value="2">2 documents</option><option value="3">3 documents</option><option value="4">4 documents</option><option value="5">5 documents</option><option value="6">6 documents</option><option value="7">7 documents</option><option value="8">8 documents</option><option value="9">9 documents</option><option value="10">10 documents</option></select></div>
 </div>
 <div class="result" id="pc-result" aria-live="polite"></div>
 <div class="recent no-print" id="pc-recent"></div>
@@ -346,7 +353,7 @@ CLOSING_BAND = """
 <section class="closing-band band">
 <div class="band-in">
 <p class="eyebrow eyebrow-on-deep">PaperChain</p>
-<h2>Your document. Your two countries. Your exact chain.</h2>
+<h2>Your document. Your two countries. Your chain, step by step.</h2>
 <p>Pick your document, the country that issued it and the country where you will use it — the builder at the top of this page turns them into your ordered steps, with the published fees.</p>
 <a class="btn-on-deep" href="#builder">Build your chain</a>
 <p class="fine-line">One honest limit: PaperChain gives you the route; it never handles your documents, and the official portal named on each step is the final word.</p>
@@ -361,8 +368,8 @@ HOME_BODY = TOOL_HTML + HOME_CARDS + HOME_FAQ_HTML + '<section class="band-secti
 
 # ---------------------------------------------------------------- content pages
 def build():
-    reg("/", "PaperChain — Apostille & Attestation Chain Builder: Your Exact Steps by Document and Country",
-        "Pick your document, the country that issued it and the country where you'll use it — PaperChain builds your exact attestation chain: HEC, IBCC, MOFA apostille or the full embassy chain, with published fees.",
+    reg("/", "PaperChain — Apostille & Attestation Chain Builder: Your Chain, Step by Step, by Document and Country",
+        "Pick your document, its issuing country and where you'll use it — PaperChain builds your attestation chain, step by step, with published fees.",
         HOME_BODY, "app", extra_schema=schema_faq(HOME_FAQS))
 
     body = ('<section class="hero"><p class="kicker">Pakistan · degrees</p>'
@@ -373,14 +380,14 @@ def build():
       + h2("Step 2 — HEC e-attestation")
       + p("HEC attestation is now fully online through its e-services portal, and the result is a digital e-attestation. The published fee is <strong>Rs 3,000 per document</strong> — and a degree and its transcript are <em>two</em> documents, so a bachelor's degree with transcript costs Rs 6,000, and bachelor's plus master's with both transcripts costs Rs 12,000. HEC states that a fee paid against a wrongly selected document is not refunded or transferred, so check your document list once more before you pay through the 1-Link bill the portal generates.")
       + h2("Step 3 — MOFA: apostille or general attestation")
-      + p("Which MOFA step you need depends entirely on the destination. If it is a Hague Apostille country — Saudi Arabia, Germany, the UK and most of Europe, for example — you take the <strong>apostille</strong>: register on MOFA's apostille portal first (online registration has been compulsory since 27 July 2026), submit, pay <strong>Rs 3,000 per document</strong> for personal and educational documents, and complete the process. Since 12 October 2026, MOFA's Digital Attestation System issues an e-Certificate for most cases, so most applicants no longer queue at a MOFA office. If the destination is <strong>not</strong> a Hague country — the UAE, Qatar and Kuwait — you take <strong>general attestation</strong> instead, and MOFA charges no fee for the attestation itself.")
+      + p("Which MOFA step you need depends entirely on the destination. If it is a Hague Apostille country — Saudi Arabia, the UK, Italy and most of Europe, for example — you take the <strong>apostille</strong> (two exceptions matter: Germany and the Netherlands objected to Pakistan's accession, so Pakistani documents for them take the embassy route below, not an apostille): register on MOFA's apostille portal first (online registration has been compulsory since 27 July 2026), submit, pay <strong>Rs 3,000 per document</strong> for personal and educational documents, and complete the process. Since 12 October 2026, MOFA's Digital Attestation System issues an e-Certificate for most cases, so most applicants no longer queue at a MOFA office. If the destination is <strong>not</strong> a Hague country — the UAE, Qatar and Kuwait — you take <strong>general attestation</strong> instead, and MOFA charges no fee for the attestation itself.")
       + h2("Step 4 — the embassy (non-Hague destinations only)")
-      + p("For the UAE, Qatar or Kuwait, the destination's embassy in Pakistan adds its attestation after MOFA's. Embassy fees change often and differ by document, so read the embassy's own current fee list — never an agent's figure. For the UAE there is one more stamp at the far end: when the document is used officially inside the UAE, the UAE Ministry of Foreign Affairs attests it there, usually arranged through your employer.")
+      + p("For Qatar or Kuwait, the destination's embassy in Pakistan adds its attestation after MOFA's. Embassy fees change often and differ by document, so read the embassy's own current fee list — never an agent's figure. For the UAE there is no separate far-end stamp for Pakistani documents: the UAE digital attestation application covers the UAE Embassy in Islamabad and the UAE Ministry of Foreign Affairs together in the one application, so both attestations arrive with that single digital route.")
       + warn("<strong>Order matters:</strong> an embassy will not attest a degree that has not passed HEC and MOFA first, and MOFA will not attest a degree HEC has not attested. There is no legitimate shortcut and no agent can change the order — anyone selling one is selling you a second trip.")
       + h2("How long to allow")
-      + p("Recent guidance puts the HEC stage at roughly 10 to 15 working days, most of it your university's verification. Add the MOFA stage and, for Gulf destinations, embassy appointment time. The working rule: <strong>start the chain four to six weeks before</strong> the first deadline that will ask for the documents."))
+      + p("HEC publishes no fixed time for its stage; applicants report roughly 10 to 15 working days (an applicant-reported estimate, not an official figure), most of it your university's verification. Add the MOFA stage and, for Gulf destinations, embassy appointment time. The working rule: <strong>start the chain four to six weeks before</strong> the first deadline that will ask for the documents."))
     reg("/pakistan-degree-chain/", "Pakistan Degree Attestation Chain — HEC, MOFA Apostille & Embassy Steps in Order",
-        "The full Pakistan degree attestation chain in order: university verification, HEC e-attestation (Rs 3,000 per document), MOFA apostille or general attestation, and the embassy step for UAE, Qatar and Kuwait.",
+        "The Pakistan degree chain in order: university verification, HEC e-attestation (Rs 3,000), MOFA apostille or general attestation, then the embassy step.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Pakistan · personal documents</p>'
@@ -396,7 +403,7 @@ def build():
       + p("Visa and sponsorship files often ask for proof of family composition, and in Pakistan that document is NADRA's <strong>Family Registration Certificate</strong>. NADRA issues it from its own database record — by birth (parents and siblings), by marriage (spouse and children), by adoption, or as a combined certificate — through the Pak ID app or a NADRA centre. Two consequences follow. First, the FRC can only show what the NADRA record holds: a spouse or child who was never registered cannot appear on it, and the fix is a record correction at NADRA, not anything an attestation office can do. Second, once issued, the FRC is attested like the other personal documents on this page — MOFA apostille for Hague destinations (Rs 3,000), or MOFA general attestation plus the destination's embassy for the UAE, Qatar and Kuwait. The <a href=\"/\">chain builder</a> now includes the FRC as a document type.")
       + note("<strong>Names, again:</strong> for all three documents, the name spelling must match your CNIC and passport character for character. A father's-name or spelling difference between the certificate and the CNIC is fixed at the issuing office, not at MOFA — attestation will not paper over it."))
     reg("/pakistan-personal-documents/", "Pakistan Birth, Marriage & Police Certificate Attestation — The Right Versions and Routes",
-        "How to attest Pakistani birth, marriage and police certificates: the computerised NADRA versions MOFA accepts, the Rs 3,000 apostille fee, police-certificate timing, and the embassy route for the Gulf.",
+        "Attest Pakistani birth, marriage and police certificates: the computerised NADRA versions MOFA accepts, the Rs 3,000 apostille fee, and the Gulf embassy route.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Pakistan · school certificates</p>'
@@ -414,7 +421,7 @@ def build():
       + p("If your schooling was O/A Level or another foreign system, the document is not attested directly: you first need an <strong>IBCC equivalence</strong> for the foreign qualification, and MOFA requires that equivalence (or HEC equivalence for higher qualifications) before it will attest foreign education documents. Build that extra stage into your timing.")
       + warn("<strong>Do not laminate, do not 'fix' spellings yourself.</strong> A certificate whose name differs from your CNIC must be corrected through the board that issued it. IBCC attests the record the board holds — if the board's record is wrong, the correction happens there first."))
     reg("/ibcc-chain/", "IBCC Attestation Chain — Matric & Intermediate Certificates, Board Verification and Fees",
-        "The IBCC chain explained: board verification first, then IBCC attestation at Rs 1,200 per certificate, then MOFA. Why school certificates never go to HEC, and the equivalence rule for O/A Level documents.",
+        "The IBCC chain: board verification first, then IBCC attestation at Rs 1,200 per certificate, then MOFA. Why school certificates never go to HEC.",
         body)
 
     body = ('<section class="hero"><p class="kicker">The pair checker</p>'
@@ -431,7 +438,7 @@ def build():
       + p("The Convention keeps growing, and every accession rewrites routes overnight: China entered into force in November 2023, Canada in January 2024, Bangladesh in March 2025, Algeria in July 2026 and Viet Nam in September 2026, per the HCCH status table (updated 30 June 2026, listing 130 contracting parties). Pakistan itself has been a party since 9 March 2023. Two corrections this site made on re-checking that table: Bangladesh was still listed as non-Hague in many guides (and in an early version of this checker) long after its March 2025 entry into force, and Nigeria and Nepal do not appear in the table at all — documents from either run the embassy chain. The dated list is on the <a href=\"/hague-change-log/\">Hague change log</a>. If a guide or an agent describes a route from before these dates, check it against the checker above before you follow it.")
       + note("The checker covers the pairs PaperChain has verified against the HCCH status table. For any other pair, the HCCH table itself is the authority — it is a PDF, which is exactly the problem this site exists to soften."))
     reg("/hague-checker/", "Hague Apostille Checker — Is It Apostille or the Full Embassy Chain for Your Country Pair?",
-        "Check any country pair: if both are Hague Apostille parties you need one apostille; if either is not — like the UAE, Qatar or Kuwait — you need the full embassy chain. Based on the HCCH status table.",
+        "Check any country pair: both Hague parties means one apostille; either outside — like the UAE, Qatar or Kuwait — means the full embassy chain.",
         body, "app")
 
     body = ('<section class="hero"><p class="kicker">Non-Hague Gulf</p>'
@@ -450,7 +457,7 @@ def build():
       + p("Birth and marriage certificates for the UAE, Qatar or Kuwait start at the Union Council / NADRA record (computerised versions only), then take MOFA general attestation and the embassy stamp. Police certificates too — and remember their short validity: run this document last, when the rest of your file is nearly ready to travel.")
       + warn("<strong>The apostille trap:</strong> if anyone offers to 'apostille' your document for the UAE, Qatar or Kuwait, stop. Those countries cannot accept an apostille, and a document carrying one still needs the full chain afterwards — you will have paid for a stamp that does no work."))
     reg("/uae-qatar-kuwait-chains/", "UAE, Qatar & Kuwait Attestation Chains — Why the Apostille Does Not Work and What Does",
-        "Documents for the UAE, Qatar and Kuwait need the full embassy chain: HEC or IBCC, MOFA general attestation, embassy attestation, and for the UAE a final MoFA stamp on arrival. Fees and traps explained.",
+        "UAE, Qatar and Kuwait need the full embassy chain: HEC or IBCC, MOFA general attestation, then embassy attestation — for the UAE, one digital application.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Hague Gulf</p>'
@@ -465,9 +472,9 @@ def build():
       ])
       + h2("What the apostille does not replace")
       + p("Saudi employers and authorities may still ask for things that are not legalisation: a certified Arabic translation, the Saudi Cultural Mission's own verification for some education cases, or the employer's document-checking service. Those are the employer's process, not a legalisation chain — follow the instruction you were actually given, and do not let anyone re-sell you an embassy stamp the Convention abolished.")
-      + note("<strong>Oman and Bahrain</strong> work the same way for documents from Hague countries. For documents from a <em>non-Hague</em> country (for example Bangladesh), the embassy chain still applies even to these destinations — the route depends on both ends of the pair, which is what the <a href=\"/\">chain builder</a> checks."))
+      + note("<strong>Oman and Bahrain</strong> work the same way for documents from Hague countries. For documents from a <em>non-Hague</em> country (for example Nepal), the embassy chain still applies even to these destinations — the route depends on both ends of the pair, which is what the <a href=\"/\">chain builder</a> checks."))
     reg("/saudi-arabia-apostille-route/", "Saudi Arabia, Oman & Bahrain Apostille Route — The Post-2022 Rules for Your Documents",
-        "Saudi Arabia joined the Hague Convention in December 2022: Pakistani documents for Saudi, Oman and Bahrain now need only HEC/IBCC plus a MOFA apostille — no embassy attestation. The current chain, explained.",
+        "Saudi Arabia joined Hague in December 2022: Pakistani documents for Saudi, Oman and Bahrain now need HEC/IBCC plus a MOFA apostille — no embassy step.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Pakistan · fees &amp; times</p>'
@@ -484,7 +491,7 @@ def build():
       ])
       + h2("How long each stage honestly takes")
       + ul([
-        "<strong>HEC:</strong> recent guidance puts the full cycle at roughly 10 to 15 working days, most of it your university's verification. A name mismatch or a slow university adds days you cannot buy back.",
+        "<strong>HEC:</strong> HEC publishes no fixed time; applicants report the full cycle at roughly 10 to 15 working days (an applicant-reported estimate, not an official figure), most of it your university's verification. A name mismatch or a slow university adds days you cannot buy back.",
         "<strong>IBCC:</strong> paced by your board's verification — plan in weeks, not days.",
         "<strong>MOFA:</strong> the 2026 digital system (registration from July, e-Certificates from 12 October 2026) removed most of the old queueing; appointments and any in-person step are set by the portal when you apply.",
         "<strong>Embassies:</strong> appointment-based and variable. This is the stage to book early once MOFA is done.",
@@ -492,7 +499,7 @@ def build():
       ])
       + note("Fees checked on " + CHECKED_LONG + " against HEC, IBCC and MOFA published schedules. Fees change by notification; the figure your portal calculates when you apply is the final word."))
     reg("/pakistan-fees-and-times/", "Pakistan Attestation Fees & Times — HEC Rs 3,000, IBCC Rs 1,200, MOFA Apostille Schedule",
-        "The published Pakistan attestation fees in one table: HEC Rs 3,000 per document, IBCC Rs 1,200 per certificate, MOFA apostille Rs 3,000 / 4,500 / 12,000, plus honest timing for each stage.",
+        "Published Pakistan attestation fees in one table: HEC Rs 3,000, IBCC Rs 1,200, MOFA apostille Rs 3,000 / 4,500 / 12,000, plus honest timing per stage.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Avoid the stall</p>'
@@ -510,7 +517,7 @@ def build():
       ])
       + note("Every one of these is cheaper to prevent than to repair: ten minutes of checking names, versions and order before step one is the whole secret of a fast chain."))
     reg("/rejection-reasons/", "Attestation Rejected: The 8 Mistakes That Stall HEC, IBCC, MOFA and Embassy Chains",
-        "The eight mistakes that stall attestation chains: name mismatches, wrong document versions, the wrong attesting body, expired police certificates, skipped steps, and apostilles bought for non-Hague countries.",
+        "The 8 mistakes that stall attestation chains: name mismatches, wrong document versions, the wrong body, expired police certificates and skipped steps.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Other origins</p>'
@@ -526,7 +533,7 @@ def build():
       + p("Canada is the newest of the four: the Convention entered into force for Canada on <strong>11 January 2024</strong>, so Canadian documents now take apostilles instead of the old authentication-plus-embassy chain for Hague destinations. The issuing office is <strong>Global Affairs Canada or a provincial competent authority</strong> (provinces such as Ontario, British Columbia and Alberta run their own), depending on the document and where it was issued. Advice written before 2024 describes a chain Canada no longer uses.")
       + note("Whichever origin is yours, the logic is the pair logic: run your document and your two countries through the <a href=\"/\">chain builder</a> and it will show your route with your origin's steps in place."))
     reg("/us-uk-india-canada-chains/", "Apostille Chains from the US, UK, India & Canada — Who Issues It and What Comes First",
-        "How document legalisation works from the four biggest origins: US Secretary of State, UK FCDO, India's state-then-MEA system, and Canada's post-January-2024 apostille authorities.",
+        "Document chains from the US, UK, India and Canada: US Secretary of State, UK FCDO, India's state-then-MEA system, and Canada's apostille authorities.",
         body)
 
     body = ('<section class="hero"><p class="kicker">UAE · digital attestation</p>'
@@ -555,7 +562,7 @@ def build():
       ])
       + note("This replaces the older picture — an embassy counter visit in Islamabad plus a separate UAE MoFA attestation after arrival — for Pakistani documents. Qatar and Kuwait still run their embassy chains the conventional way; see <a href=\"/uae-qatar-kuwait-chains/\">UAE, Qatar &amp; Kuwait chains</a>. And the apostille still does no work for the UAE: the route above starts with MOFA Pakistan <em>general</em> attestation, not the apostille."))
     reg("/uae-digital-attestation/", "UAE Digital Attestation for Pakistani Documents — One Application, Embassy + UAE MoFA",
-        "The UAE Embassy in Islamabad now attests Pakistani documents digitally: UAE Pass login, courier pickup of originals within 24 hours, both UAE attestations by email in 2–3 business days, and the eDAS 2.0 exception for invoices.",
+        "UAE attestation for Pakistani documents is now digital: UAE Pass login, courier pickup in 24 hours, both UAE attestations by email in 2–3 business days.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Hague Convention · change log</p>'
@@ -575,11 +582,13 @@ def build():
       ])
       + h2("Who is still outside")
       + p("The destinations that generate the most chain-building on this site remain outside the Convention: the <strong>UAE, Qatar and Kuwait</strong>. The HCCH table also does not list <strong>Nigeria</strong> or <strong>Nepal</strong> — both were wrongly shown as Hague parties in an early version of this site's data and were corrected in the same re-check; documents from either country are authenticated by its foreign ministry and then legalised at the destination's embassy.")
+      + h2("Objections to Pakistan's accession — pairs where the Convention does not operate")
+      + p("Accession is not the whole story. Austria, Czech Republic, Denmark, Finland, Germany, Greece, Netherlands and Poland objected to Pakistan's accession to the Convention (objections lodged October 2022 – January 2023, recorded by the HCCH), so the Convention does not operate between Pakistan and any of those eight states — a Pakistani apostille has no effect there, and documents for Germany or the Netherlands (the two of the eight in PaperChain's builder) take the full embassy chain. Two other pair exceptions are recorded by the HCCH: the Convention does not apply between India and China, and Pakistan has declared the Convention does not apply to India. The builder applies all three exceptions.")
       + h2("Why a change log at all")
       + p("Attestation advice has a shelf life set by other countries' parliaments. A route printed in a 2022 guide can be wrong in three separate places by 2026 — China's, Canada's and Bangladesh's accessions alone rewrote the instructions for hundreds of millions of documents. PaperChain re-checks its country data against the HCCH status table and dates the check on every page; if the table and this log ever disagree, the table is right.")
       + note("One nuance the log cannot show: under the Convention's accession rules, an existing party can object to a new accession, in which case the Convention does not enter into force between that pair. For an unusual pair, confirm the bilateral position in the HCCH status table itself before you pay for any step."))
     reg("/hague-change-log/", "Hague Apostille Change Log — China 2023, Canada 2024, Bangladesh 2025, Viet Nam 2026 Accessions",
-        "The dated log of Hague Apostille accessions that rewrote document routes: Saudi Arabia, Pakistan, China, Canada, Bangladesh, Algeria and Viet Nam entry-into-force dates from the HCCH status table, plus Thailand's pending 2027 entry.",
+        "The dated Hague Apostille change log: Saudi Arabia, Pakistan, China, Canada, Bangladesh, Algeria and Viet Nam accessions, from the HCCH status table.",
         body)
 
     body = ('<section class="hero"><p class="kicker">About</p><h1>About PaperChain</h1></section>'
@@ -588,13 +597,15 @@ def build():
       + p("Facts are re-checked against the official sources and each page carries its checked date. If you find a figure here that an official portal contradicts, the portal is right and we want to know.")
       + note("Information, not legal advice. For a disputed or unusual case — a document from a country at war, a record that does not exist, a name that cannot be corrected at source — the destination authority's own ruling is the only answer that counts."))
     reg("/about/", "About PaperChain — How the Chain Builder Works and Where Its Facts Come From",
-        "About PaperChain: an independent attestation chain builder built from the HCCH status table and official ministry sources. Not a government site; never handles documents.",
+        "About PaperChain: an independent attestation chain builder built from the HCCH status table and official ministry sources. Never handles documents.",
         body)
 
     body = ('<section class="hero"><p class="kicker">Privacy</p><h1>Privacy</h1></section>'
-      + p("The chain builder runs entirely in your browser. The document type and countries you select are never sent to a server, stored, or shared — there is no account, no form and no upload anywhere on this site. PaperChain never asks for, and must never be sent, copies of your documents.")
-      + p("Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads."))
-    reg("/privacy/", "Privacy — PaperChain", "PaperChain privacy: the builder runs in your browser; nothing you select is sent or stored; no documents are ever requested.", body)
+      + p("The chain builder runs entirely in your browser — there is no account and no upload anywhere on this site, and PaperChain never asks for, and must never be sent, copies of your documents.")
+      + p("Your selections, ticked progress and recent chains ARE stored — in localStorage on your own device only, so you can pick up where you left off. They are never sent to a server and never shared; clearing your browser storage removes them.")
+      + p("This site loads a Google Analytics (GA4) tag (measurement ID G-4XHN2KYMS9) on every page, which collects standard usage statistics. Like most websites, the host may keep standard server logs (pages visited, approximate region, browser type) for security and maintenance. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.")
+      + p("Downloading a checklist also opens a sponsored link in a new tab, once per session. The download itself is never blocked or delayed by that link."))
+    reg("/privacy/", "Privacy — PaperChain", "PaperChain privacy: selections stay in localStorage on your device only, GA4 analytics runs on every page, and no documents are ever requested.", body)
 
     # 404
     html404 = head("Page not found — PaperChain", "This page does not exist on PaperChain.", "/404.html", noindex=True) + header("") + \
@@ -611,7 +622,7 @@ def build():
     urls = [p[0] for p in PAGES]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u in urls:
-        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>2026-12-05</lastmod></url>")
+        sm.append(f"<url><loc>{BASE}{u}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>")
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f: f.write("\n".join(sm) + "\n")
     with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w") as f: f.write(INDEXNOW_KEY + "\n")

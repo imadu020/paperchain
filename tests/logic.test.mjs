@@ -35,6 +35,27 @@ for (const doc of Object.keys(PC.DOCS)) {
   }
 }
 
+/* Pair-exception assertions (Phase 2, HCCH objections) */
+{
+  const assertPairs = [
+    ["pakistan", "germany", "embassy"], ["pakistan", "netherlands", "embassy"],
+    ["india", "china", "embassy"], ["china", "india", "embassy"], ["india", "pakistan", "embassy"],
+    ["pakistan", "italy", "apostille"], ["pakistan", "united-kingdom", "apostille"],
+  ];
+  for (const [f, t, want] of assertPairs) {
+    const r = PC.buildChain("degree", f, t);
+    if (r.route !== want) fail(`pair exception ${f}->${t}: route ${r.route}, want ${want}`);
+    const ps = PC.pairStatus(f, t);
+    if (want === "embassy" && ps.kind !== "embassy") fail(`pairStatus ${f}->${t} kind ${ps.kind}`);
+    if (want === "apostille" && ps.kind !== "apostille") fail(`pairStatus ${f}->${t} kind ${ps.kind}`);
+  }
+  const de = PC.buildChain("degree", "pakistan", "germany");
+  if (!de.steps.some((st) => st[0] === "German verification procedure")) fail("PK->DE missing German verification procedure step");
+  if (de.steps.some((st) => /embassy attestation/i.test(st[0]) && st[0] !== "German verification procedure")) fail("PK->DE still uses generic embassy attestation step");
+  if (!/objected to Pakistan/.test(de.note)) fail("PK->DE note missing objection reason");
+  if (!/does not apply between India and China/.test(PC.buildChain("degree", "india", "china").note)) fail("IN->CN note missing reason");
+  if (!/does not apply to India/.test(PC.buildChain("degree", "india", "pakistan").note)) fail("IN->PK note missing reason");
+}
 console.log(`combinations: ${combos}, errors: ${errors}`);
 if (combos !== 2520) { console.error(`expected 2520 combinations, got ${combos}`); process.exit(1); }
 if (errors !== 0) process.exit(1);

@@ -31,6 +31,35 @@
     italy: "Italy", spain: "Spain", netherlands: "Netherlands"
   };
 
+  /* Pair exceptions (HCCH status table): even where both states are Hague
+     parties, the Convention does NOT operate between certain pairs.
+     Austria, Czech Republic, Denmark, Finland, Germany, Greece, Netherlands
+     and Poland objected to Pakistan's accession (objections lodged
+     Oct 2022–Jan 2023), so it does not operate between Pakistan and any of
+     them. It also does not apply between India and China, and Pakistan has
+     declared it does not apply to India. Checked symmetrically. */
+  var PAIR_EXCEPTIONS = {};
+  ["austria", "czech-republic", "denmark", "finland", "germany", "greece", "netherlands", "poland"].forEach(function (c) {
+    PAIR_EXCEPTIONS["pakistan|" + c] = "objection";
+    PAIR_EXCEPTIONS[c + "|pakistan"] = "objection";
+  });
+  PAIR_EXCEPTIONS["india|china"] = "india-china";
+  PAIR_EXCEPTIONS["china|india"] = "india-china";
+  PAIR_EXCEPTIONS["india|pakistan"] = "india-pakistan";
+  PAIR_EXCEPTIONS["pakistan|india"] = "india-pakistan";
+
+  function pairException(from, to) {
+    var kind = PAIR_EXCEPTIONS[from + "|" + to];
+    if (!kind) return null;
+    if (kind === "objection") {
+      var other = from === "pakistan" ? NAMES[to] : NAMES[from];
+      return other + " objected to Pakistan's accession to the Hague Apostille Convention (recorded by the HCCH), so the Convention does not operate between them and an apostille has no effect there — the full embassy chain applies.";
+    }
+    if (kind === "india-china") return "The Convention does not apply between India and China (recorded by the HCCH), so an apostille has no effect for this pair — the full embassy chain applies.";
+    if (kind === "india-pakistan") return "Pakistan has declared the Convention does not apply to India, so an apostille has no effect for this pair — the full embassy chain applies.";
+    return null;
+  }
+
   var FROM = ["pakistan", "india", "united-states", "united-kingdom", "canada",
     "philippines", "bangladesh", "nepal", "saudi-arabia", "nigeria", "china",
     "vietnam", "algeria", "thailand"];
@@ -129,6 +158,11 @@
       }
       return steps;
     }
+    if (from === "pakistan" && to === "germany") {
+      steps.push(["German verification procedure",
+        "German missions do not legalise Pakistani documents in the normal embassy-attestation way. After MOFA general attestation, the German embassy arranges verification of the document's authenticity through its own procedure. Follow the embassy's current instructions for that verification procedure; its fee is not published."]);
+      return steps;
+    }
     steps.push([NAMES[to] + " embassy attestation",
       "The " + NAMES[to] + " embassy or consulate in " + NAMES[from] + " adds its attestation. Embassy fees and appointment rules change often and differ by document — check the embassy's own current fee list before you go; do not trust an agent's figure."]);
     if (to === "uae") steps.push(["UAE MoFA attestation on arrival",
@@ -147,6 +181,11 @@
         note: "Same-country use." };
     }
     var steps = preSteps(from, doc);
+    var exc = pairException(from, to);
+    if (exc) {
+      steps = steps.concat(embassySteps(from, to, doc));
+      return { route: "embassy", steps: steps, note: exc };
+    }
     var fromHague = !!HAGUE[from], toHague = !!HAGUE[to];
     if (fromHague && toHague) {
       steps.push(apostilleStep(from, doc));
@@ -164,6 +203,8 @@
   function pairStatus(from, to) {
     if (!NAMES[from] || !NAMES[to]) return null;
     if (from === to) return { kind: "same", text: "Same country — no legalisation chain is normally needed." };
+    var exc = pairException(from, to);
+    if (exc) return { kind: "embassy", text: NAMES[from] + " → " + NAMES[to] + ": full embassy chain. " + exc };
     if (HAGUE[from] && HAGUE[to]) return { kind: "apostille", text: NAMES[from] + " → " + NAMES[to] + ": apostille route. Both countries are Hague parties, so a single apostille from " + NAMES[from] + " is accepted in " + NAMES[to] + " with no embassy step." };
     if (!HAGUE[to]) return { kind: "embassy", text: NAMES[from] + " → " + NAMES[to] + ": full embassy chain. " + NAMES[to] + " is not a Hague party, so documents need foreign-ministry attestation plus " + NAMES[to] + " embassy attestation." };
     return { kind: "embassy", text: NAMES[from] + " → " + NAMES[to] + ": full embassy chain. " + NAMES[from] + " is not a Hague party, so it cannot issue an apostille even though " + NAMES[to] + " accepts them." };
@@ -185,18 +226,19 @@
     return null;
   }
 
-  function chainCost(r) {
+  function chainCost(r, count) {
+    count = (typeof count === "number" && count >= 1) ? Math.floor(count) : 1;
     var totals = [], published = [], unpublished = [];
     ((r && r.steps) || []).forEach(function (s) {
       var f = stepFee(s);
       if (!f) { unpublished.push(s[0]); return; }
-      published.push({ title: s[0], currency: f.currency, amount: f.amount });
+      published.push({ title: s[0], currency: f.currency, amount: f.amount * count });
       var slot = null;
       totals.forEach(function (t) { if (t.currency === f.currency) slot = t; });
       if (!slot) { slot = { currency: f.currency, amount: 0 }; totals.push(slot); }
-      slot.amount += f.amount;
+      slot.amount += f.amount * count;
     });
-    return { totals: totals, published: published, unpublished: unpublished };
+    return { totals: totals, published: published, unpublished: unpublished, count: count };
   }
 
   function formatFee(currency, amount) {
@@ -208,14 +250,23 @@
 
   /* Plain-text cost lines, shared verbatim by the on-page cost box and the
      downloadable checklist so the two can never disagree. */
-  function costLines(cost) {
+  function costLines(cost, count) {
+    var n = (typeof count === "number" && count >= 1) ? Math.floor(count) : (cost.count || 1);
     var lines = [];
     if (cost.totals.length === 1) {
-      lines.push("Published fees total: " + formatFee(cost.totals[0].currency, cost.totals[0].amount) + " (total of published fees only)");
+      if (n > 1) {
+        var perDoc = cost.totals[0].amount / n;
+        lines.push("Published fees total: " + formatFee(cost.totals[0].currency, cost.totals[0].amount) + " (total of published fees only — " + formatFee(cost.totals[0].currency, perDoc) + " per document × " + n + " documents)");
+      } else {
+        lines.push("Published fees total: " + formatFee(cost.totals[0].currency, cost.totals[0].amount) + " (total of published fees only)");
+      }
     } else if (cost.totals.length > 1) {
-      lines.push("Published fees total (total of published fees only), by currency: " +
+      var base = "Published fees total (total of published fees only), by currency: " +
         cost.totals.map(function (t) { return formatFee(t.currency, t.amount); }).join(" · ") +
-        " — currencies are never converted or combined.");
+        " — currencies are never converted or combined.";
+      if (n > 1) base += " Totals cover " + n + " documents (" +
+        cost.totals.map(function (t) { return formatFee(t.currency, t.amount / n) + " per document"; }).join(" · ") + ").";
+      lines.push(base);
     } else {
       lines.push("Published fees total: no step in this chain publishes a fee, so there is no total to show — check each step's official portal for its current fee.");
     }
@@ -225,11 +276,12 @@
     return lines;
   }
 
-  function chainToText(doc, from, to, r) {
+  function chainToText(doc, from, to, r, count) {
+    var n = (typeof count === "number" && count >= 1) ? Math.floor(count) : 1;
     var lines = ["PaperChain — my attestation chain",
-      DOCS[doc] + " · " + NAMES[from] + " → " + NAMES[to], "", r.note, ""];
+      DOCS[doc] + " · " + NAMES[from] + " → " + NAMES[to] + (n > 1 ? " · " + n + " documents" : ""), "", r.note, ""];
     r.steps.forEach(function (s, i) { lines.push((i + 1) + ". [ ] " + s[0], "   " + s[1], ""); });
-    lines.push.apply(lines, costLines(chainCost(r)));
+    lines.push.apply(lines, costLines(chainCost(r, n)));
     lines.push("", "Take with you at every step: the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document.",
       "", "Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.",
       "Built free at https://paperchain.pages.dev/");
@@ -263,7 +315,7 @@
     return (base || "https://paperchain.pages.dev/") + "?" + q;
   }
 
-  var api = { buildChain: buildChain, pairStatus: pairStatus, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS,
+  var api = { buildChain: buildChain, pairStatus: pairStatus, pairException: pairException, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS,
     stepFee: stepFee, chainCost: chainCost, formatFee: formatFee, costLines: costLines, chainToText: chainToText,
     encodeChainParams: encodeChainParams, parseChainParams: parseChainParams, chainShareUrl: chainShareUrl };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
@@ -287,13 +339,19 @@
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function chainKey(doc, from, to) { return doc + "|" + from + "|" + to; }
 
+  function currentCount() {
+    var el = document.getElementById("pc-count");
+    var v = el ? parseInt(el.value, 10) : 1;
+    return (v >= 1 && v <= 10) ? v : 1;
+  }
+
   function downloadChecklist() {
     var doc = document.getElementById("pc-doc").value;
     var from = document.getElementById("pc-from").value;
     var to = document.getElementById("pc-to").value;
     var r = buildChain(doc, from, to);
     if (!r) return;
-    var blob = new Blob([chainToText(doc, from, to, r)], { type: "text/plain;charset=utf-8" });
+    var blob = new Blob([chainToText(doc, from, to, r, currentCount())], { type: "text/plain;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "paperchain-" + doc + "-" + from + "-to-" + to + ".txt";
@@ -323,6 +381,7 @@
     box.innerHTML = html;
     box.querySelectorAll(".chip").forEach(function (chip) {
       chip.addEventListener("click", function () {
+        suppressPersist = false;
         document.getElementById("pc-doc").value = chip.getAttribute("data-doc");
         document.getElementById("pc-from").value = chip.getAttribute("data-from");
         document.getElementById("pc-to").value = chip.getAttribute("data-to");
@@ -331,25 +390,36 @@
     });
   }
 
+  var suppressPersist = false;
+  var recentTimer = null;
+
   function renderChain() {
     var doc = document.getElementById("pc-doc").value;
     var from = document.getElementById("pc-from").value;
     var to = document.getElementById("pc-to").value;
+    var count = currentCount();
     var out = document.getElementById("pc-result");
     var r = buildChain(doc, from, to);
     if (!r) { out.innerHTML = ""; return; }
-    lsSet(LS_SEL, { doc: doc, from: from, to: to });
     var key = chainKey(doc, from, to);
-    var recent = lsGet(LS_RECENT, []).filter(function (it) { return chainKey(it.doc, it.from, it.to) !== key; });
-    recent.unshift({ doc: doc, from: from, to: to });
-    lsSet(LS_RECENT, recent.slice(0, 5));
+    if (!suppressPersist) {
+      lsSet(LS_SEL, { doc: doc, from: from, to: to, count: count });
+      if (recentTimer) clearTimeout(recentTimer);
+      recentTimer = setTimeout(function () {
+        var recent = lsGet(LS_RECENT, []).filter(function (it) { return chainKey(it.doc, it.from, it.to) !== key; });
+        recent.unshift({ doc: doc, from: from, to: to });
+        lsSet(LS_RECENT, recent.slice(0, 5));
+        renderRecent();
+      }, 1200);
+    } else if (recentTimer) { clearTimeout(recentTimer); recentTimer = null; }
     var done = lsGet(LS_PROG, {})[key] || [];
     var html = '<div class="route-banner route-' + r.route + '">' + r.note + "</div><ol class=\"chain\">";
     r.steps.forEach(function (s, i) {
-      html += '<li><strong><input type="checkbox" class="chain-check" data-step="' + i + '"' + (done.indexOf(i) >= 0 ? " checked" : "") + ' aria-label="Mark step done"> ' + s[0] + "</strong><span>" + s[1] + "</span></li>";
+      html += '<li class="chain-step" style="animation-delay:' + (i * 80) + 'ms"><strong><input type="checkbox" class="chain-check" data-step="' + i + '"' + (done.indexOf(i) >= 0 ? " checked" : "") + ' aria-label="Mark step done"> ' + s[0] + "</strong><span>" + s[1] + "</span></li>";
     });
     html += "</ol>";
-    var cost = chainCost(r);
+    html += '<p class="precheck-line">Before you start: <a href="/rejection-reasons/">the 8 reasons chains get rejected — check yours in two minutes</a></p>';
+    var cost = chainCost(r, count);
     var costHtml = '<div class="cost-box">';
     costLines(cost).forEach(function (line, i) {
       costHtml += i === 0 ? '<p class="cost-head"><strong>' + line + "</strong></p>" : '<p class="cost-line">' + line + "</p>";
@@ -360,7 +430,7 @@
     if (shareUrl) {
       html += '<p class="share-row no-print"><a class="btn btn-ghost" href="' + shareUrl + '">Share this chain</a> <button type="button" class="btn btn-ghost" id="pc-copy-link">Copy share link</button> <span class="small">The link shares the route only — your ticked progress is personal, stays on this device, and is never in the link.</span></p>';
     }
-    html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <button type="button" class="btn dl-btn" id="pc-download">Download checklist (.txt)</button> <span class="small">Your ticks and choices are saved on this device only, so you can come back and pick up where you left off — nothing is uploaded.</span></p>';
+    html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <button type="button" class="btn dl-btn" id="pc-download">Download checklist (.txt)</button> <span class="small">Your ticks and choices are saved on this device only, so you can come back and pick up where you left off — nothing is uploaded. Downloading also opens a sponsor page in a new tab once per session — your download starts first and is never blocked by it.</span></p>';
     html += '<p class="take-note"><strong>Take with you at every step:</strong> the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document — a spelling mismatch is the single most common reason a chain stalls.</p>';
     html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
     out.innerHTML = html;
@@ -410,20 +480,29 @@
       /* A shared link (?doc=&from=&to=) rebuilds that exact chain and wins
          over the saved selection. It carries the route only — no progress. */
       var linked = parseChainParams(window.location.search);
-      var saved = linked || lsGet(LS_SEL, null);
+      var savedSel = lsGet(LS_SEL, null);
+      var saved = linked || savedSel;
       if (saved) {
         if (DOCS[saved.doc]) document.getElementById("pc-doc").value = saved.doc;
         if (NAMES[saved.from]) document.getElementById("pc-from").value = saved.from;
         if (NAMES[saved.to]) document.getElementById("pc-to").value = saved.to;
       }
-      ["pc-doc", "pc-from", "pc-to"].forEach(function (id) {
-        document.getElementById(id).addEventListener("change", renderChain);
+      if (!linked && savedSel && savedSel.count) {
+        var countEl = document.getElementById("pc-count");
+        if (countEl) countEl.value = String(savedSel.count);
+      }
+      ["pc-doc", "pc-from", "pc-to", "pc-count"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("change", function () { suppressPersist = false; renderChain(); });
       });
       var ex = document.getElementById("pc-example");
       if (ex) ex.addEventListener("click", function () {
+        suppressPersist = true;
         document.getElementById("pc-doc").value = "degree";
         document.getElementById("pc-from").value = "pakistan";
         document.getElementById("pc-to").value = "uae";
+        var countEl2 = document.getElementById("pc-count");
+        if (countEl2) countEl2.value = "1";
         renderChain();
         document.getElementById("pc-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
