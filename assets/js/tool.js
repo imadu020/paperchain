@@ -1,6 +1,6 @@
 /* PaperChain — attestation chain builder.
    Pure logic (buildChain / pairStatus) is exported for headless tests;
-   DOM wiring runs only in the browser. Facts checked 5 Dec 2026 against
+   DOM wiring runs only in the browser. Facts checked 11 Dec 2026 against
    HCCH, MOFA Pakistan, HEC and IBCC published material. */
 (function () {
   "use strict";
@@ -17,7 +17,9 @@
     "uae-origin": false, "saudi-arabia": true, nigeria: false, china: true,
     vietnam: true, algeria: true, thailand: false,
     uae: false, qatar: false, kuwait: false, oman: true, bahrain: true,
-    germany: true, australia: true, italy: true, spain: true, netherlands: true
+    germany: true, australia: true, italy: true, spain: true, netherlands: true,
+    austria: true, "czech-republic": true, denmark: true, finland: true,
+    greece: true, poland: true, france: true, turkey: true
   };
 
   var NAMES = {
@@ -28,7 +30,10 @@
     thailand: "Thailand",
     uae: "United Arab Emirates", qatar: "Qatar", kuwait: "Kuwait", oman: "Oman",
     bahrain: "Bahrain", germany: "Germany", australia: "Australia",
-    italy: "Italy", spain: "Spain", netherlands: "Netherlands"
+    italy: "Italy", spain: "Spain", netherlands: "Netherlands",
+    austria: "Austria", "czech-republic": "Czech Republic", denmark: "Denmark",
+    finland: "Finland", greece: "Greece", poland: "Poland", france: "France",
+    turkey: "Türkiye"
   };
 
   /* Pair exceptions (HCCH status table): even where both states are Hague
@@ -62,11 +67,12 @@
 
   var FROM = ["pakistan", "india", "united-states", "united-kingdom", "canada",
     "philippines", "bangladesh", "nepal", "saudi-arabia", "nigeria", "china",
-    "vietnam", "algeria", "thailand"];
+    "vietnam", "algeria", "thailand", "germany", "netherlands"];
   var TO = ["uae", "qatar", "kuwait", "saudi-arabia", "oman", "bahrain",
     "united-kingdom", "united-states", "germany", "canada", "australia",
-    "china", "italy", "spain", "netherlands", "pakistan", "bangladesh",
-    "vietnam", "algeria", "thailand"];
+    "china", "italy", "spain", "netherlands", "france", "turkey",
+    "austria", "czech-republic", "denmark", "finland", "greece", "poland",
+    "pakistan", "bangladesh", "vietnam", "algeria", "thailand"];
 
   var DOCS = {
     degree: "Degree or transcript (university)",
@@ -283,7 +289,7 @@
     r.steps.forEach(function (s, i) { lines.push((i + 1) + ". [ ] " + s[0], "   " + s[1], ""); });
     lines.push.apply(lines, costLines(chainCost(r, n)));
     lines.push("", "Take with you at every step: the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document.",
-      "", "Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.",
+      "", "Information, not legal advice. Fees and rules checked 11 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.",
       "Built free at https://paperchain.pages.dev/");
     return lines.join("\n");
   }
@@ -315,7 +321,40 @@
     return (base || "https://paperchain.pages.dev/") + "?" + q;
   }
 
-  var api = { buildChain: buildChain, pairStatus: pairStatus, pairException: pairException, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS,
+  /* ---- Attestation cost calculator (Pakistan published fees only) ----
+     Sums ONLY published per-document fees: HEC Rs 3,000, IBCC Rs 1,200,
+     MOFA apostille Rs 3,000 / 4,500 / 12,000 by document class. MOFA
+     general attestation publishes no fee (Rs 0, revenue stamps aside).
+     Embassy fees are not a fixed published figure: never included,
+     always named as excluded. Counts are clamped 0-20 per line. */
+  var PUBLISHED_FEES = { hec: 3000, ibcc: 1200, apostillePersonal: 3000,
+    apostilleLegal: 4500, apostilleCommercial: 12000 };
+  function attestationCost(input) {
+    input = input || {};
+    function n(v) { v = Math.floor(Number(v) || 0); return v < 0 ? 0 : (v > 20 ? 20 : v); }
+    var route = input.route === "general" ? "general" : "apostille";
+    var lines = [
+      { key: "hec", label: "HEC e-attestation", count: n(input.hec), unit: PUBLISHED_FEES.hec },
+      { key: "ibcc", label: "IBCC attestation", count: n(input.ibcc), unit: PUBLISHED_FEES.ibcc }
+    ];
+    if (route === "apostille") {
+      lines.push(
+        { key: "apostillePersonal", label: "MOFA apostille — personal / educational", count: n(input.apostillePersonal), unit: PUBLISHED_FEES.apostillePersonal },
+        { key: "apostilleLegal", label: "MOFA apostille — legal", count: n(input.apostilleLegal), unit: PUBLISHED_FEES.apostilleLegal },
+        { key: "apostilleCommercial", label: "MOFA apostille — commercial", count: n(input.apostilleCommercial), unit: PUBLISHED_FEES.apostilleCommercial });
+    } else {
+      lines.push({ key: "mofaGeneral", label: "MOFA general attestation (no MOFA fee published)", count: n(input.mofaGeneral), unit: 0 });
+    }
+    var total = 0;
+    lines.forEach(function (l) { l.amount = l.count * l.unit; total += l.amount; });
+    return { route: route, lines: lines, total: total, currency: "Rs",
+      excluded: route === "general"
+        ? ["Embassy attestation fee — varies by embassy and document, not a fixed published figure; excluded, never estimated.",
+           "Revenue stamps, courier and any agent service charge — excluded."]
+        : ["Courier and any agent service charge — excluded. No embassy step follows an apostille."] };
+  }
+
+  var api = { attestationCost: attestationCost, PUBLISHED_FEES: PUBLISHED_FEES, buildChain: buildChain, pairStatus: pairStatus, pairException: pairException, HAGUE: HAGUE, NAMES: NAMES, FROM: FROM, TO: TO, DOCS: DOCS,
     stepFee: stepFee, chainCost: chainCost, formatFee: formatFee, costLines: costLines, chainToText: chainToText,
     encodeChainParams: encodeChainParams, parseChainParams: parseChainParams, chainShareUrl: chainShareUrl };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
@@ -432,7 +471,7 @@
     }
     html += '<p class="print-row"><button type="button" class="btn print-btn" onclick="window.print()">Print my checklist</button> <button type="button" class="btn dl-btn" id="pc-download">Download checklist (.txt)</button> <span class="small">Your ticks and choices are saved on this device only, so you can come back and pick up where you left off — nothing is uploaded. Downloading also opens a sponsor page in a new tab once per session — your download starts first and is never blocked by it.</span></p>';
     html += '<p class="take-note"><strong>Take with you at every step:</strong> the original document, your CNIC/passport and a copy, and the receipt or printout from the previous step. Names must match across your ID and your document — a spelling mismatch is the single most common reason a chain stalls.</p>';
-    html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 5 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
+    html += '<p class="fine-note">Information, not legal advice. Fees and rules checked 11 December 2026 against MOFA, HEC, IBCC and HCCH published material — always confirm the current fee on the official portal before you pay.</p>';
     out.innerHTML = html;
     out.querySelectorAll(".chain-check").forEach(function (cb) {
       cb.addEventListener("change", function () {
@@ -481,13 +520,16 @@
          over the saved selection. It carries the route only — no progress. */
       var linked = parseChainParams(window.location.search);
       var savedSel = lsGet(LS_SEL, null);
-      var saved = linked || savedSel;
+      var preset = (typeof window !== "undefined" && window.PC_PRESET &&
+        DOCS[window.PC_PRESET.doc] && NAMES[window.PC_PRESET.from] && NAMES[window.PC_PRESET.to])
+        ? window.PC_PRESET : null;
+      var saved = linked || preset || savedSel;
       if (saved) {
         if (DOCS[saved.doc]) document.getElementById("pc-doc").value = saved.doc;
         if (NAMES[saved.from]) document.getElementById("pc-from").value = saved.from;
         if (NAMES[saved.to]) document.getElementById("pc-to").value = saved.to;
       }
-      if (!linked && savedSel && savedSel.count) {
+      if (!linked && !preset && savedSel && savedSel.count) {
         var countEl = document.getElementById("pc-count");
         if (countEl) countEl.value = String(savedSel.count);
       }
@@ -506,7 +548,62 @@
         renderChain();
         document.getElementById("pc-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
+      document.querySelectorAll("[data-preset-doc]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          suppressPersist = false;
+          document.getElementById("pc-doc").value = chip.getAttribute("data-preset-doc");
+          document.getElementById("pc-from").value = chip.getAttribute("data-preset-from");
+          document.getElementById("pc-to").value = chip.getAttribute("data-preset-to");
+          renderChain();
+          document.getElementById("pc-result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
       renderChain();
+    }
+    if (document.getElementById("cc-hec")) {
+      var ccIds = { hec: "cc-hec", ibcc: "cc-ibcc", apostillePersonal: "cc-ap-personal",
+        apostilleLegal: "cc-ap-legal", apostilleCommercial: "cc-ap-commercial", mofaGeneral: "cc-mofa-general" };
+      function renderCost() {
+        var input = { route: document.getElementById("cc-route").value };
+        Object.keys(ccIds).forEach(function (k) { input[k] = document.getElementById(ccIds[k]).value; });
+        var c = attestationCost(input);
+        var html = '<div class="cost-box"><p class="cost-head"><strong>Published fees total: ' +
+          formatFee("Rs", c.total) + '</strong> <span class="small">(published fees only)</span></p>';
+        c.lines.forEach(function (l) {
+          if (l.count > 0) html += '<p class="cost-line">' + l.label + ": " + formatFee("Rs", l.unit) +
+            " × " + l.count + " = <strong>" + formatFee("Rs", l.amount) + "</strong></p>";
+        });
+        if (c.total === 0) html += '<p class="cost-line">Add at least one document above and your published-fee total appears here.</p>';
+        c.excluded.forEach(function (x) { html += '<p class="cost-line">Not included: ' + x + "</p>"; });
+        html += "</div>";
+        document.getElementById("cc-result").innerHTML = html;
+        var ap = document.getElementById("cc-apostille-fields");
+        var gen = document.getElementById("cc-general-fields");
+        if (ap) ap.style.display = c.route === "apostille" ? "" : "none";
+        if (gen) gen.style.display = c.route === "general" ? "" : "none";
+      }
+      ["cc-route"].concat(Object.keys(ccIds).map(function (k) { return ccIds[k]; })).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("input", renderCost);
+        if (el) el.addEventListener("change", renderCost);
+      });
+      renderCost();
+    }
+    if (document.getElementById("ready-verdict")) {
+      var readyBoxes = document.querySelectorAll(".ready-check");
+      function renderReady() {
+        var ticked = 0;
+        readyBoxes.forEach(function (b) { if (b.checked) ticked++; });
+        var left = readyBoxes.length - ticked;
+        var el = document.getElementById("ready-verdict");
+        if (left === 0) el.innerHTML = '<div class="route-banner route-apostille">All ' + readyBoxes.length +
+          ' checks pass — your chain is ready to start. Build it on the <a href="/">chain builder</a> and tick each step off as you finish it.</div>';
+        else el.innerHTML = '<div class="route-banner route-embassy">' + ticked + " of " + readyBoxes.length +
+          " checks pass — " + left + (left === 1 ? " thing" : " things") +
+          " still to fix before you pay anyone. Each unticked line above names the fix and where it happens.</div>";
+      }
+      readyBoxes.forEach(function (b) { b.addEventListener("change", renderReady); });
+      renderReady();
     }
     if (document.getElementById("pp-from")) {
       fillSelect("pp-from", FROM, NAMES);

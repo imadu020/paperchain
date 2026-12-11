@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PaperChain — Apostille & Attestation Chain Builder: Your Chain, Step by Step, by Document and Country</title>
+<title>Apostille & Attestation Chain Builder — Free | PaperChain</title>
 <meta name="description" content="Pick your document, its issuing country and where you'll use it — PaperChain builds your attestation chain, step by step, with published fees.">
 <meta name="robots" content="index, follow">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
@@ -17,8 +17,9 @@ gtag('config', 'G-4XHN2KYMS9');
 </script>
 <link rel="canonical" href="https://paperchain.pages.dev/">
 <meta property="og:site_name" content="PaperChain">
+<meta property="og:locale" content="en">
 <meta property="og:type" content="website">
-<meta property="og:title" content="PaperChain — Apostille & Attestation Chain Builder: Your Chain, Step by Step, by Document and Country">
+<meta property="og:title" content="Apostille & Attestation Chain Builder — Free | PaperChain">
 <meta property="og:description" content="Pick your document, its issuing country and where you'll use it — PaperChain builds your attestation chain, step by step, with published fees.">
 <meta property="og:url" content="https://paperchain.pages.dev/">
 <meta property="og:image" content="https://paperchain.pages.dev/assets/og.png">
@@ -26,7 +27,7 @@ gtag('config', 'G-4XHN2KYMS9');
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="PaperChain — attestation chain builder">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="PaperChain — Apostille & Attestation Chain Builder: Your Chain, Step by Step, by Document and Country">
+<meta name="twitter:title" content="Apostille & Attestation Chain Builder — Free | PaperChain">
 <meta name="twitter:description" content="Pick your document, its issuing country and where you'll use it — PaperChain builds your attestation chain, step by step, with published fees.">
 <meta name="twitter:image" content="https://paperchain.pages.dev/assets/og.png">
 <meta name="theme-color" content="#0D47A1">
@@ -36,6 +37,7 @@ gtag('config', 'G-4XHN2KYMS9');
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="stylesheet" href="/assets/css/style.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +49,7 @@ gtag('config', 'G-4XHN2KYMS9');
 <header class="site-header">
   <div class="wrap header-in">
     <a class="logo" href="/"><span class="logo-mark"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="9" width="24" height="35" rx="5" fill="#fff" opacity="0.45"/><rect x="13" y="20" width="24" height="35" rx="5" fill="#fff"/><path d="M30 20 L37 27 L30 27 Z" fill="#0D47A1"/><rect x="18" y="33" width="14" height="3.4" rx="1.7" fill="#0D47A1"/><rect x="18" y="41" width="9.5" height="3.4" rx="1.7" fill="#0D47A1"/></svg></span>PaperChain</a>
-    <nav class="main-nav" aria-label="Main"><a href="/" aria-current="page">Chain Builder</a><a href="/pakistan-degree-chain/">Pakistan degrees</a><a href="/hague-checker/">Hague checker</a><a href="/pakistan-fees-and-times/">Fees & times</a><a href="/about/">About</a></nav>
+    <nav class="main-nav" aria-label="Main"><a href="/" aria-current="page">Chain Builder</a><a href="/pakistan-degree-chain/">Pakistan degrees</a><a href="/hague-checker/">Hague checker</a><a href="/attestation-cost-calculator/">Cost calculator</a><a href="/pakistan-fees-and-times/">Fees & times</a><a href="/about/">About</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -63,6 +65,15 @@ gtag('config', 'G-4XHN2KYMS9');
 <p class="eyebrow">The builder</p>
 <h2>Build my chain.</h2>
 <p class="tool-demo"><button type="button" class="btn btn-ghost" id="pc-example"><svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true" style="vertical-align:-1px;margin-right:2px"><path d="M3 1.8 10 6 3 10.2Z" fill="currentColor"/></svg> See an example: a Pakistan degree going to the UAE</button> <span class="small">Fills the builder and shows the full chain in seconds — then change any field to make it yours.</span></p>
+<p class="preset-label"><strong>Popular chains — one tap:</strong></p>
+<div class="preset-chips">
+<button type="button" class="chip" data-preset-doc="degree" data-preset-from="pakistan" data-preset-to="uae">Degree · Pakistan → UAE</button>
+<button type="button" class="chip" data-preset-doc="degree" data-preset-from="pakistan" data-preset-to="saudi-arabia">Degree · Pakistan → Saudi Arabia</button>
+<button type="button" class="chip" data-preset-doc="marriage" data-preset-from="pakistan" data-preset-to="uae">Marriage certificate · Pakistan → UAE</button>
+<button type="button" class="chip" data-preset-doc="school" data-preset-from="pakistan" data-preset-to="qatar">Matric / inter · Pakistan → Qatar</button>
+<button type="button" class="chip" data-preset-doc="degree" data-preset-from="pakistan" data-preset-to="germany">Degree · Pakistan → Germany (the exception)</button>
+<button type="button" class="chip" data-preset-doc="birth" data-preset-from="pakistan" data-preset-to="united-kingdom">Birth certificate · Pakistan → UK</button>
+</div>
 <div class="tool-grid">
   <div class="field"><label for="pc-doc">My document</label><select id="pc-doc"></select></div>
   <div class="field"><label for="pc-from">Issued in</label><select id="pc-from"></select></div>
@@ -74,9 +85,9 @@ gtag('config', 'G-4XHN2KYMS9');
 </section>
 <div class="proof-row" aria-label="What the builder covers">
 <div class="stat"><strong>9</strong><span>document types</span></div>
-<div class="stat"><strong>14</strong><span>issuing countries</span></div>
-<div class="stat"><strong>20</strong><span>destination countries</span></div>
-<div class="stat"><strong>14</strong><span>free pages of chains &amp; guides</span></div>
+<div class="stat"><strong>16</strong><span>issuing countries</span></div>
+<div class="stat"><strong>28</strong><span>destination countries</span></div>
+<div class="stat"><strong>18</strong><span>free pages of chains &amp; guides</span></div>
 </div>
 </div>
 </section>
@@ -91,12 +102,16 @@ gtag('config', 'G-4XHN2KYMS9');
 </ol>
 <p class="panel-note"><strong>Published fees in this chain: Rs 3,000</strong> (HEC e-attestation). University verification and UAE digital attestation publish no fee figure. This is the builder's own output for this pair — press the example button above and it builds it live.</p>
 </div>
-<script src="/assets/js/tool.js"></script>
+<script src="/assets/js/tool.js" defer></script>
 
 <section class="band-section">
 <p class="eyebrow">Popular chains</p>
 <h2>The chains people build most.</h2>
 <div class="cards">
+<a class="card" href="/apostille-vs-attestation/"><span class="card-title">Apostille vs attestation</span><span class="card-ex">Which one do you actually need? The one-question test, side by side, with the pair checker built in.</span><span class="card-go">Settle it →</span></a>
+<a class="card" href="/attestation-cost-calculator/"><span class="card-title">Attestation cost calculator</span><span class="card-ex">Add up HEC, IBCC and MOFA apostille fees for your whole file — published fees only, embassy fees named, never guessed.</span><span class="card-go">Add it up →</span></a>
+<a class="card" href="/hec-attestation-online/"><span class="card-title">HEC attestation online</span><span class="card-ex">How to apply on the HEC e-services portal, in the order it actually happens, with the Rs 3,000 fee explained.</span><span class="card-go">Apply right →</span></a>
+<a class="card" href="/mofa-apostille-online/"><span class="card-title">MOFA apostille online</span><span class="card-ex">Registration is compulsory and the certificate is now digital. The portal steps and the three fee bands.</span><span class="card-go">Apply right →</span></a>
 <a class="card" href="/pakistan-degree-chain/"><span class="card-title">Pakistan degree chain</span><span class="card-ex">University → HEC → MOFA → embassy, in the right order, with the fees HEC and MOFA actually publish.</span><span class="card-go">Read the chain →</span></a>
 <a class="card" href="/pakistan-personal-documents/"><span class="card-title">Pakistan personal documents</span><span class="card-ex">Birth, marriage and police certificates — which version counts, and why the old manual certificates get rejected.</span><span class="card-go">Read the chain →</span></a>
 <a class="card" href="/ibcc-chain/"><span class="card-title">IBCC chain for matric &amp; inter</span><span class="card-ex">School certificates do not go to HEC. Board verification first, then IBCC — the full sequence.</span><span class="card-go">Read the chain →</span></a>
@@ -134,8 +149,8 @@ gtag('config', 'G-4XHN2KYMS9');
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>PaperChain</strong> — the attestation chain builder. Pick your document and your two countries; get your ordered steps, step by step. An independent information tool, not a government website and not an attestation service — we never handle your documents.</p>
-    <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db" target="_blank" rel="sponsored noopener">Sponsored</a></p>
-    <p class="foot-note">Information, not legal advice. Facts checked on 5 December 2026 against the HCCH status table and the official pages of MOFA, HEC and IBCC. Fees and rules change — the official portal named on each page is the final word.</p>
+    <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/apostille-vs-attestation/">Apostille vs attestation</a> · <a href="/hec-attestation-online/">HEC attestation online</a> · <a href="/mofa-apostille-online/">MOFA apostille online</a> · <a href="/attestation-cost-calculator/">Cost calculator</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db" target="_blank" rel="sponsored noopener">Sponsored</a></p>
+    <p class="foot-note">Information, not legal advice. Facts checked on 11 December 2026 against the HCCH status table and the official pages of MOFA, HEC and IBCC. Fees and rules change — the official portal named on each page is the final word.</p>
   </div>
 </footer>
 <script src="/assets/js/ads.js" defer></script>

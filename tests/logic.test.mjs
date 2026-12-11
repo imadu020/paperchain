@@ -1,5 +1,5 @@
 /* PaperChain headless logic sweep: every document × issuing country ×
-   destination combination (9 × 14 × 20 = 2,520) must build a valid chain
+   destination combination (9 × 16 × 28 = 4,032) must build a valid chain
    with zero errors. Run: node tests/logic.test.mjs */
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -41,6 +41,12 @@ for (const doc of Object.keys(PC.DOCS)) {
     ["pakistan", "germany", "embassy"], ["pakistan", "netherlands", "embassy"],
     ["india", "china", "embassy"], ["china", "india", "embassy"], ["india", "pakistan", "embassy"],
     ["pakistan", "italy", "apostille"], ["pakistan", "united-kingdom", "apostille"],
+    ["pakistan", "austria", "embassy"], ["pakistan", "czech-republic", "embassy"],
+    ["pakistan", "denmark", "embassy"], ["pakistan", "finland", "embassy"],
+    ["pakistan", "greece", "embassy"], ["pakistan", "poland", "embassy"],
+    ["pakistan", "france", "apostille"], ["pakistan", "turkey", "apostille"],
+    ["germany", "pakistan", "embassy"], ["netherlands", "pakistan", "embassy"],
+    ["germany", "uae", "embassy"], ["netherlands", "united-kingdom", "apostille"],
   ];
   for (const [f, t, want] of assertPairs) {
     const r = PC.buildChain("degree", f, t);
@@ -57,6 +63,6 @@ for (const doc of Object.keys(PC.DOCS)) {
   if (!/does not apply to India/.test(PC.buildChain("degree", "india", "pakistan").note)) fail("IN->PK note missing reason");
 }
 console.log(`combinations: ${combos}, errors: ${errors}`);
-if (combos !== 2520) { console.error(`expected 2520 combinations, got ${combos}`); process.exit(1); }
+if (combos !== 4032) { console.error(`expected 4032 combinations, got ${combos}`); process.exit(1); }
 if (errors !== 0) process.exit(1);
-console.log("logic sweep: PASS (2,520 combinations, 0 errors)");
+console.log("logic sweep: PASS (4,032 combinations, 0 errors)");

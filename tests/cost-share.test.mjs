@@ -82,7 +82,7 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(PC.costLines(c)[0].indexOf("no step in this chain publishes a fee") >= 0, "honest no-total line");
 }
 
-/* 4 — Share link round-trips to the identical chain steps (all 2,520 combos). */
+/* 4 — Share link round-trips to the identical chain steps (all 4,032 combos). */
 {
   let trips = 0;
   for (const doc of Object.keys(PC.DOCS)) {
@@ -98,7 +98,7 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
       }
     }
   }
-  ok(trips === 2520, "share round-trip over all 2,520 combinations");
+  ok(trips === 4032, "share round-trip over all 4,032 combinations");
   ok(PC.parseChainParams("?doc=nope&from=pakistan&to=uae") === null, "invalid doc rejected");
   ok(PC.parseChainParams("?doc=degree&from=pakistan") === null, "missing param rejected");
   ok(PC.parseChainParams("") === null && PC.parseChainParams(null) === null, "empty rejected");
@@ -132,4 +132,17 @@ const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
   ok(PC.chainToText("degree", "pakistan", "uae", r1, 1) === PC.chainToText("degree", "pakistan", "uae", r1), "count=1 checklist identical");
 }
 
-console.log(`cost-share tests: PASS (${n} assertions + 2,520 round-trips)`);
+/* 7 — Attestation cost calculator (11 Dec): published fees only. */
+{
+  const c = PC.attestationCost({ hec: 2, apostillePersonal: 2 });
+  ok(c.total === 12000, "degree+transcript HEC+apostille = Rs 12,000");
+  const g = PC.attestationCost({ route: "general", hec: 1, ibcc: 2, mofaGeneral: 3 });
+  ok(g.total === 3000 + 2400, "general route: MOFA Rs 0, embassy excluded");
+  ok(g.excluded.some((x) => /Embassy/.test(x)), "embassy fee named excluded");
+  ok(PC.attestationCost({ hec: 99 }).lines[0].count === 20, "counts clamp at 20");
+  ok(PC.attestationCost({ hec: -3, apostilleLegal: 1 }).total === 4500, "negative counts clamp at 0; legal band Rs 4,500");
+  ok(PC.attestationCost({ apostilleCommercial: 1 }).total === 12000, "commercial band Rs 12,000");
+  ok(PC.attestationCost({}).total === 0, "empty calculator totals zero, never invents");
+}
+
+console.log(`cost-share tests: PASS (${n} assertions + 4,032 round-trips)`);

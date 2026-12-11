@@ -204,3 +204,13 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
   .print-row .btn,.share-row .btn{width:100%;margin-bottom:8px;text-align:center}
   .ad-slot[data-slot="page-bottom"]{min-height:280px}
 }
+
+/* ===== 11 Dec enhancement: preset chips, readiness check, cost calculator ===== */
+.preset-label{margin:14px 0 6px}
+.preset-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.preset-chips .chip{border:1.5px solid var(--field-line);background:#fff}
+.preset-chips .chip:hover{border-color:var(--accent);background:var(--tint-1)}
+.ready-list p{margin:.55em 0}
+.ready-list label{display:block;background:var(--tint-1);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 16px;cursor:pointer;font-size:.98rem}
+.ready-list label:has(.ready-check:checked){background:#e5f3e8;border-color:#9fd3ab}
+.ready-check{width:19px;height:19px;margin-right:8px}
