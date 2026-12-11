@@ -214,3 +214,7 @@ input[type="date"],input[type="number"]{width:100%;padding:12px;border:1px solid
 .ready-list label{display:block;background:var(--tint-1);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 16px;cursor:pointer;font-size:.98rem}
 .ready-list label:has(.ready-check:checked){background:#e5f3e8;border-color:#9fd3ab}
 .ready-check{width:19px;height:19px;margin-right:8px}
+
+/* Accessibility (11 Dec audit): skip link */
+.skip-link{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:12px 16px;z-index:9999;border-radius:0 0 8px 0;font-weight:600}
+.skip-link:focus{left:0}

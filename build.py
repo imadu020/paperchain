@@ -109,13 +109,14 @@ def header(current):
     links = "".join(
         f'<a href="{u}"{" aria-current=\"page\"" if u == current else ""}>{t}</a>' for u, t in NAV)
     return f"""<body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="wrap header-in">
     <a class="logo" href="/"><span class="logo-mark">{LOGO}</span>{NAME}</a>
     <nav class="main-nav" aria-label="Main">{links}</nav>
   </div>
 </header>
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
 """
 
 
