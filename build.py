@@ -98,10 +98,10 @@ gtag('config', 'G-4XHN2KYMS9');
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261216b7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&display=swap" rel="stylesheet">
 {extra}</head>
 """
 
@@ -210,7 +210,7 @@ def footer():
     <p class="foot-note">Information, not legal advice. Facts checked on {CHECKED_LONG} against the HCCH status table and the official pages of MOFA, HEC and IBCC. Fees and rules change — the official portal named on each page is the final word.</p>
   </div>
 </footer>
-<script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/ads.js?v=20261216b7" defer></script>
 </body>
 </html>
 """
@@ -290,7 +290,7 @@ def page(path, title, desc, body, schema="page", tool=False, extra_schema=""):
     extra += extra_schema
     if path != "/":
         extra += schema_breadcrumb(title, path)
-    html = head(title, desc, path, extra) + header(path) + AD_TOP + body + AD_BOT + (directory() if path == "/" else "") + footer()
+    html = head(title, desc, path, extra) + header(path) + body + '<div class="ad-slot" data-slot="native"></div>\n' + AD_BOT + AD_TOP + (directory() if path == "/" else "") + footer()
     out = os.path.join(ROOT, path.strip("/"), "index.html") if path != "/" else os.path.join(ROOT, "index.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f: f.write(html)
