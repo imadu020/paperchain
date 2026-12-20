@@ -209,7 +209,7 @@ def footer():
 <footer class="site-footer">
   <div class="wrap">
     <p><strong>{NAME}</strong> — the attestation chain builder. Pick your document and your two countries; get your ordered steps, step by step. An independent information tool, not a government website and not an attestation service — we never handle your documents.</p>
-    <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/apostille-vs-attestation/">Apostille vs attestation</a> · <a href="/hec-attestation-online/">HEC attestation online</a> · <a href="/mofa-apostille-online/">MOFA apostille online</a> · <a href="/attestation-cost-calculator/">Cost calculator</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db" target="_blank" rel="sponsored noopener">Sponsored</a></p>
+    <p class="foot-links"><a href="/">Chain Builder</a> · <a href="/hague-checker/">Hague checker</a> · <a href="/hague-change-log/">Hague change log</a> · <a href="/uae-digital-attestation/">UAE digital attestation</a> · <a href="/pakistan-fees-and-times/">Fees &amp; times</a> · <a href="/how-long-does-attestation-take/">How long it takes</a> · <a href="/rejection-reasons/">Rejection reasons</a> · <a href="/apostille-vs-attestation/">Apostille vs attestation</a> · <a href="/hec-attestation-online/">HEC attestation online</a> · <a href="/mofa-apostille-online/">MOFA apostille online</a> · <a href="/attestation-cost-calculator/">Cost calculator</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a> · <a href="https://araplhn.org/4/401f1bb105238dc8ea97f7902fb964db" target="_blank" rel="sponsored noopener">Sponsored</a></p>
     <p class="foot-note">Information, not legal advice. Facts checked on {CHECKED_LONG} against the HCCH status table and the official pages of MOFA, HEC and IBCC. Fees and rules change — the official portal named on each page is the final word.</p>
   </div>
 </footer>
@@ -391,6 +391,7 @@ HOME_CARDS = """
 <a class="card" href="/saudi-arabia-apostille-route/"><span class="card-title">Saudi, Oman &amp; Bahrain: apostille</span><span class="card-ex">These three Gulf states now take the apostille. What changed, and what it saves you.</span><span class="card-go">Read the route →</span></a>
 <a class="card" href="/rejection-reasons/"><span class="card-title">Rejected because…</span><span class="card-ex">The eight mistakes that stall chains: name mismatches, wrong document versions, expired police certificates and more.</span><span class="card-go">Avoid them →</span></a>
 <a class="card" href="/uae-digital-attestation/"><span class="card-title">UAE digital attestation</span><span class="card-ex">The UAE Embassy in Islamabad no longer works over the counter: one online application, courier pickup of your originals, both UAE stamps by email.</span><span class="card-go">See how it works →</span></a>
+<a class="card" href="/how-long-does-attestation-take/"><span class="card-title">How long does attestation take?</span><span class="card-ex">The full HEC + MOFA timeline, stage by stage — plus a start-by planner: pick your chain and deadline, get the latest safe day to begin.</span><span class="card-go">Plan your dates →</span></a>
 <a class="card" href="/hague-change-log/"><span class="card-title">Hague change log</span><span class="card-ex">Who joined the Apostille Convention and when — China, Canada, Bangladesh, Viet Nam and the rest, with the dates that rewrote old routes.</span><span class="card-go">Read the log →</span></a>
 </div>
 </section>
@@ -896,6 +897,102 @@ def build():
     reg("/attestation-cost-calculator/", "Attestation Cost Calculator Pakistan — Published Fees | PaperChain",
         "Free attestation cost calculator for Pakistan: total HEC, IBCC and MOFA apostille published fees for your exact file. Embassy fees named, never guessed.",
         body, "app", extra_schema=schema_faq(faqs))
+
+
+    # --- How long does attestation take (mined Q3 strong + Q4 wrong order;
+    # integrated into generator 20 Dec 2026 — was a hand-written orphan with
+    # zero ad slots that a rebuild dropped from the sitemap, and its 3-4 week
+    # figure contradicted the fees page's verified 4-6 week rule)
+    planner = """
+<section class="tool" id="startby" aria-label="Start-by planner">
+<p class="eyebrow">Start-by planner</p>
+<h2>When is the latest you can start?</h2>
+<p class="small">Pick your chain and the date the documents must be ready. The planner counts backwards using the stage times on this page — estimates, not promises: HEC publishes no fixed time, and a name mismatch or slow university adds days nobody can buy back.</p>
+<div class="tool-grid">
+  <div class="field"><label for="pc-chain">My chain</label><select id="pc-chain">
+    <option value="degree-embassy">Degree → HEC → MOFA → embassy (UAE, Qatar, Kuwait, Germany)</option>
+    <option value="degree-hague">Degree → HEC → MOFA apostille (Saudi, UK, Italy, most of Europe)</option>
+    <option value="school">Matric / inter → board → IBCC → MOFA (+ embassy if non-Hague)</option>
+    <option value="personal">Birth / marriage / police certificate → MOFA (+ embassy if non-Hague)</option>
+  </select></div>
+  <div class="field"><label for="pc-deadline">Documents must be ready by</label><input type="date" id="pc-deadline"></div>
+</div>
+<div class="result" id="pc-plan" aria-live="polite"></div>
+<p class="small"><button type="button" class="btn btn-ghost" id="pc-copy">Copy my plan</button> <span id="pc-copied"></span></p>
+</section>
+<script>
+(function(){
+var CHAINS={
+ "degree-embassy":{label:"Degree, embassy route (UAE/Qatar/Kuwait/Germany)",safe:42,typical:28,stages:[["University verification + HEC e-attestation","10–15 working days (applicant-reported; HEC publishes no fixed time)"],["MOFA general attestation","Digital system since 12 Oct 2026; portal sets any in-person step"],["Embassy attestation","Appointment-based and variable — book as soon as MOFA is done"]]},
+ "degree-hague":{label:"Degree, apostille route (Saudi/UK/Italy/Europe)",safe:42,typical:28,stages:[["University verification + HEC e-attestation","10–15 working days (applicant-reported; HEC publishes no fixed time)"],["MOFA apostille","Online registration compulsory; e-Certificate for most cases since 12 Oct 2026"]]},
+ "school":{label:"Matric / inter via IBCC",safe:35,typical:21,stages:[["Board verification","Paced by your board — plan in weeks, not days"],["IBCC attestation","After board verification lands"],["MOFA (+ embassy if non-Hague)","Apostille for Hague destinations; general attestation + embassy otherwise"]]},
+ "personal":{label:"Personal documents (birth/marriage/police)",safe:14,typical:7,stages:[["Computerised certificate from Union Council / NADRA record","Get this first if you only hold the old manual version"],["MOFA apostille or general attestation","Rs 3,000 apostille for Hague destinations; no MOFA fee for general attestation"],["Embassy (non-Hague only)","Appointment-based and variable"]]}
+};
+var sel=document.getElementById('pc-chain'),dl=document.getElementById('pc-deadline'),out=document.getElementById('pc-plan');
+function fmt(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+var planText='';
+function render(){
+ if(!dl.value){out.innerHTML='';return;}
+ var c=CHAINS[sel.value],dead=new Date(dl.value+'T00:00:00'),today=new Date();today.setHours(0,0,0,0);
+ var safeStart=addDays(dead,-c.safe),typStart=addDays(dead,-c.typical);
+ var left=Math.round((dead-today)/86400000);
+ var verdict;
+ if(left<0)verdict='That date has already passed — pick the next deadline that needs these documents.';
+ else if(today<=safeStart)verdict='You have room: starting by the safe date below keeps the whole chain comfortable, even if your university is slow.';
+ else if(today<=typStart)verdict='Tight but workable: you are past the safe start date. Begin today, keep names exactly matching your CNIC, and book the embassy step the moment MOFA finishes.';
+ else verdict='Very tight: less time remains than a typical chain takes. Start today, do every step in the right order (wrong order restarts the clock), and tell whoever set the deadline now — an extension asked early is easier than one asked late.';
+ var rows=c.stages.map(function(st,i){return '<li><strong>'+(i+1)+'. '+st[0]+'</strong> — '+st[1]+'</li>';}).join('');
+ out.innerHTML='<p><strong>Latest safe start: '+fmt(safeStart)+'</strong> ('+c.safe/7+' weeks before). Typical chains finish when started by <strong>'+fmt(typStart)+'</strong>. Days left until your deadline: <strong>'+left+'</strong>.</p><p>'+verdict+'</p><ul class="notes">'+rows+'</ul>';
+ planText=['PaperChain start-by plan — '+c.label,'Ready by: '+fmt(dead),'Latest safe start: '+fmt(safeStart),'Typical start: '+fmt(typStart)].concat(c.stages.map(function(st,i){return (i+1)+'. '+st[0]+' — '+st[1];})).concat(['Estimates only; official portal is the final word. https://paperchain.pages.dev/how-long-does-attestation-take/']).join(String.fromCharCode(10));
+}
+var d0=new Date();d0.setDate(d0.getDate()+42);
+dl.value=d0.toISOString().slice(0,10);
+sel.addEventListener('change',render);dl.addEventListener('input',render);render();
+document.getElementById('pc-copy').addEventListener('click',function(){
+ if(navigator.clipboard&&planText){navigator.clipboard.writeText(planText).then(function(){document.getElementById('pc-copied').textContent='Copied.';});}
+});
+})();
+</script>
+"""
+    body = ('<section class="hero"><p class="kicker">Pakistan · timing</p>'
+      "<h1>How long does HEC + MOFA attestation take?</h1>"
+      '<p class="lede">Plan in weeks, not days. The honest answer for a degree chain is four to six weeks from first application to final stamp — and most of that time is one stage you do not control.</p></section>'
+      + note("<strong>Answer in 10 seconds:</strong> start the whole chain <strong>four to six weeks</strong> before the first date that needs the documents. University verification inside the HEC stage (applicants report roughly 10–15 working days for HEC overall) is usually the slowest part; MOFA is now mostly digital; an embassy step, where your destination needs one, is appointment-based. Wrong order — MOFA before HEC — restarts the clock.")
+      + planner
+      + h2("The stages, in order")
+      + table(["Stage", "What happens", "Time driver"], [
+          ["1. University verification", "HEC asks your university to confirm your degree record", "Usually the longest wait; a name mismatch adds days"],
+          ["2. HEC e-attestation", "Degree + transcript attested (Rs 3,000 per document)", "Roughly 10–15 working days for stages 1–2 together, applicant-reported — HEC publishes no fixed time"],
+          ["3. MOFA", "Apostille for Hague countries (Rs 3,000 educational) or general attestation (no MOFA fee)", "Online registration compulsory since 27 July 2026; e-Certificates since 12 October 2026 removed most queueing"],
+          ["4. Embassy (non-Hague only)", "Legalisation for the UAE, Qatar, Kuwait, Germany and similar destinations", "Appointment-based and variable — book early once MOFA is done"],
+        ])
+      + p("School certificates run a different first half: board verification, then IBCC — paced by your board, so plan in weeks, not days. Personal documents (birth, marriage, police) skip HEC and IBCC entirely, which is why their chain is the shortest — usually a matter of one to two weeks if you already hold the computerised certificate. Exact published fees and per-stage notes are on the <a href=\"/pakistan-fees-and-times/\">fees &amp; times page</a>; build your exact ordered chain with the <a href=\"/\">free chain builder</a>, and check whether your destination even needs an embassy step with the <a href=\"/hague-checker/\">Hague checker</a> — the UAE, for example, is not a Hague country, so an apostille alone does not work there.")
+      + h2("What makes it slower")
+      + ul([
+          "Name spelled differently on degree, transcript and CNIC — verification stops until the record matches.",
+          "A university that is slow to answer HEC's verification request.",
+          "Starting with MOFA before HEC — rejected, and you start again.",
+          "Expired police certificate or old-format manual documents — see <a href=\"/rejection-reasons/\">rejection reasons</a>.",
+          "Leaving the embassy appointment until the end instead of booking it as soon as MOFA finishes.",
+        ])
+      + note("✓ Free · ✓ No sign-up · ✓ We never handle your documents — information only, the official portal named on each step is the final word."))
+    faqs = [
+      ("How long does HEC and MOFA attestation take in total?",
+       "Plan four to six weeks for the full degree chain. Applicants report roughly 10–15 working days for the HEC stage (most of it university verification; HEC publishes no fixed time), MOFA is now mostly digital, and an embassy step for non-Hague destinations adds appointment time. Start at least four weeks before the first date that needs the documents — six if a name mismatch or a slow university is possible."),
+      ("How much does HEC attestation cost for a degree and transcript?",
+       "Rs 6,000 in published HEC fees — Rs 3,000 per document, and the degree and transcript are two documents. MOFA apostille is Rs 3,000 per educational document; general MOFA attestation carries no MOFA fee. See the fees and times page for the full table."),
+      ("What order do I follow — university, HEC, MOFA, embassy?",
+       "Yes, in that order. MOFA will not attest an educational document that HEC has not attested first, and an embassy legalises only after MOFA. Doing MOFA first is the classic wasted trip: the file is turned away and the clock restarts."),
+      ("How long does IBCC attestation take for matric and inter certificates?",
+       "IBCC is paced by your board's verification, so plan in weeks, not days — there is no honest fixed figure. The working allowance on this site is to start a school-certificate chain about five weeks before your deadline to be safe, then MOFA (and the embassy, for non-Hague destinations) after IBCC."),
+      ("How long do birth or marriage certificate attestation take?",
+       "Personal documents skip HEC and IBCC, so theirs is the shortest chain: usually one to two weeks if you already hold the computerised Union Council / NADRA certificate. Holding only the old manual certificate adds the time to get the computerised version issued first, and a non-Hague destination adds an embassy appointment."),
+    ]
+    body = body + faq_block(faqs)
+    reg("/how-long-does-attestation-take/", "How Long Does HEC + MOFA Attestation Take? Total Timeline",
+        "HEC + MOFA attestation takes 4–6 weeks end to end. Stage-by-stage timeline plus a free start-by planner: pick chain + deadline, get your latest safe start date.",
+        body, extra_schema=schema_faq(faqs))
 
     body = ('<section class="hero"><p class="kicker">About</p><h1>About PaperChain</h1></section>'
       + p("PaperChain turns one confusing question — <em>what do I do with this document, in what order?</em> — into a personal checklist. It is built from primary sources: the Hague Conference's status table for which countries take the apostille, and the published processes and fee schedules of the authorities that run each step (for Pakistan: HEC, IBCC and the Ministry of Foreign Affairs).")
