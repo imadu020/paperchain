@@ -296,3 +296,8 @@ h1,h2,h3,h4,.logo,.brand,.site-title,.hero-title{font-family:"Nunito","Source Sa
 .site-footer a{color:var(--rb-brand,#0D47A1);font-weight:600}
 .site-footer strong{color:var(--rb-ink,#14202e)}
 .site-footer .foot-note{color:#5a6572}
+
+/* Slot 50 fix 20 Dec 2026: .hero is 100vw full-bleed but the theme override
+   zeroed its side padding (only .hero-band got it back), clipping hero text
+   at the left viewport edge sitewide. Restore the inset. */
+.hero{padding-left:max(24px,calc(50vw - 566px));padding-right:max(24px,calc(50vw - 566px))}
