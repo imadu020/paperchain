@@ -38,7 +38,7 @@ gtag('config', 'G-4XHN2KYMS9');
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="stylesheet" href="/assets/css/style.css?v=rounded18">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261220">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ function render(){
  var left=Math.round((dead-today)/86400000);
  var verdict;
  if(left<0)verdict='That date has already passed — pick the next deadline that needs these documents.';
- else if(today<=safeStart)verdict='You have room: starting by the safe date below keeps the whole chain comfortable, even if your university is slow.';
+ else if(today<=safeStart)verdict='You have room: starting by the safe date above keeps the whole chain comfortable, even if your university is slow.';
  else if(today<=typStart)verdict='Tight but workable: you are past the safe start date. Begin today, keep names exactly matching your CNIC, and book the embassy step the moment MOFA finishes.';
  else verdict='Very tight: less time remains than a typical chain takes. Start today, do every step in the right order (wrong order restarts the clock), and tell whoever set the deadline now — an extension asked early is easier than one asked late.';
  var rows=c.stages.map(function(st,i){return '<li><strong>'+(i+1)+'. '+st[0]+'</strong> — '+st[1]+'</li>';}).join('');
